@@ -55,7 +55,7 @@ export default function Navbar() {
     { name: 'Rings', href: '/products?category=rings' },
     { name: 'Bangles', href: '/products?category=bangles' },
     { name: 'Sets', href: '/products?category=sets' },
-  ].filter((cat) => cat.name === 'Earrings') // Hide Necklaces, Rings, Bangles, Sets - to unhide, remove this filter
+  ]
 
   return (
     <nav
@@ -90,7 +90,7 @@ export default function Navbar() {
             />
           </Link>
 
-          <div className="hidden lg:flex items-center space-x-12">
+          <div className="hidden lg:flex items-center space-x-8 xl:space-x-12">
             {categories.map((category) => (
               <Link
                 key={category.name}
@@ -216,11 +216,18 @@ export default function Navbar() {
 
       <div
         className={`lg:hidden transition-[max-height,opacity] duration-300 ease-in-out overflow-hidden ${
-          isMenuOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
+          isMenuOpen ? 'max-h-[32rem] opacity-100' : 'max-h-0 opacity-0'
         }`}
       >
         <div className="px-4 py-4 bg-champagne/98 backdrop-blur-md border-t border-softgold/20">
           <div className="space-y-1">
+            <Link
+              href="/products"
+              onClick={() => setIsMenuOpen(false)}
+              className="block px-4 py-3 text-base font-medium text-warmbrown hover:bg-softgold/20 hover:text-rosegold rounded-xl transition-colors duration-200 touch-target"
+            >
+              All Products
+            </Link>
             {categories.map((category) => (
               <Link
                 key={category.name}
@@ -231,6 +238,28 @@ export default function Navbar() {
                 {category.name}
               </Link>
             ))}
+            <div className="my-2 h-px bg-softgold/30" />
+            <Link
+              href="/about"
+              onClick={() => setIsMenuOpen(false)}
+              className="block px-4 py-3 text-base font-medium text-warmbrown hover:bg-softgold/20 hover:text-rosegold rounded-xl transition-colors duration-200 touch-target"
+            >
+              About Us
+            </Link>
+            <Link
+              href="/help"
+              onClick={() => setIsMenuOpen(false)}
+              className="block px-4 py-3 text-base font-medium text-warmbrown hover:bg-softgold/20 hover:text-rosegold rounded-xl transition-colors duration-200 touch-target"
+            >
+              Help &amp; Support
+            </Link>
+            <Link
+              href="/contact"
+              onClick={() => setIsMenuOpen(false)}
+              className="block px-4 py-3 text-base font-medium text-warmbrown hover:bg-softgold/20 hover:text-rosegold rounded-xl transition-colors duration-200 touch-target"
+            >
+              Contact
+            </Link>
           </div>
         </div>
       </div>

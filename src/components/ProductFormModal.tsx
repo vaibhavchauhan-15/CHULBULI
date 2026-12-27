@@ -418,9 +418,10 @@ export default function ProductFormModal({
                         <button
                           type="button"
                           onClick={() => removeImage(index)}
-                          className="absolute -top-2 -right-2 p-1.5 bg-red-500 text-white rounded-full hover:bg-red-600 shadow-lg transition-all opacity-0 group-hover:opacity-100"
+                          aria-label={`Remove image ${index + 1}`}
+                          className="absolute -top-2 -right-2 p-2 bg-red-500 text-white rounded-full hover:bg-red-600 shadow-lg transition-all"
                         >
-                          <FiX size={12} />
+                          <FiX size={14} />
                         </button>
                         {index === 0 && (
                           <span className="absolute bottom-1 left-1 bg-[#C89A7A] text-white text-xs px-1.5 py-0.5 rounded font-medium">
@@ -447,9 +448,9 @@ export default function ProductFormModal({
             </div>
           </Section>
 
-          {/* 6️⃣ EARRING-SPECIFIC ATTRIBUTES */}
+          {/* 6️⃣ JEWELRY ATTRIBUTES */}
           <Section 
-            title="Earring-Specific Attributes" 
+            title="Jewelry Attributes" 
             expanded={expandedSections.attributes} 
             onToggle={() => toggleSection('attributes')}
           >

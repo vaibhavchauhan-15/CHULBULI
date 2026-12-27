@@ -1,5 +1,7 @@
 import { Metadata } from 'next'
 import Link from 'next/link'
+import Navbar from '@/components/Navbar'
+import Footer from '@/components/Footer'
 import { FiPhone, FiMail, FiClock, FiMessageCircle, FiPackage, FiRefreshCw, FiShield, FiTruck } from 'react-icons/fi'
 import { FaWhatsapp } from 'react-icons/fa'
 
@@ -10,7 +12,9 @@ export const metadata: Metadata = {
 
 export default function HelpPage() {
   return (
-    <div className="min-h-screen bg-pearl pt-20 pb-12">
+    <>
+      <Navbar />
+      <div className="min-h-screen bg-pearl pt-24 pb-12">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center mb-12">
@@ -327,6 +331,8 @@ export default function HelpPage() {
           </a>
         </div>
       </div>
-    </div>
+      </div>
+      <Footer />
+    </>
   )
 }

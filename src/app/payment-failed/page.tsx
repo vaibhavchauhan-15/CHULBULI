@@ -121,12 +121,12 @@ export default function PaymentFailedPage() {
     <>
       <Navbar />
       <Suspense fallback={
-        <main className="min-h-screen pt-24 px-4 pb-12 flex items-center justify-center">
+        <main className="min-h-screen pt-24 px-4 pb-12 flex items-center justify-center bg-gradient-to-br from-champagne via-[#F2E6D8] to-sand">
           <div className="max-w-2xl w-full text-center">
-            <div className="card p-12 animate-pulse">
-              <div className="h-20 w-20 bg-gray-200 rounded-full mx-auto mb-6"></div>
-              <div className="h-8 bg-gray-200 rounded w-3/4 mx-auto mb-4"></div>
-              <div className="h-4 bg-gray-200 rounded w-1/2 mx-auto"></div>
+            <div className="card-luxury p-12 animate-pulse">
+              <div className="h-20 w-20 bg-champagne rounded-full mx-auto mb-6"></div>
+              <div className="h-8 bg-champagne rounded w-3/4 mx-auto mb-4"></div>
+              <div className="h-4 bg-champagne rounded w-1/2 mx-auto"></div>
             </div>
           </div>
         </main>

@@ -189,7 +189,7 @@ export default function AdminUsersPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-cream via-white to-rosegold/10">
+    <div className="min-h-screen bg-gradient-to-br from-champagne via-pearl to-sand">
       <AdminNavbar />
 
       <main className="px-4 md:px-6 lg:px-8 py-6 md:py-8 pb-24 lg:pb-8 min-h-screen max-w-[1800px]">
@@ -200,7 +200,7 @@ export default function AdminUsersPage() {
               <FiUsersIcon className="text-white text-2xl" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-darkbrown font-playfair">User Management</h1>
+              <h1 className="text-3xl font-bold text-warmbrown font-playfair">User Management</h1>
               <p className="text-sm text-gray-600">Manage all registered users</p>
             </div>
           </div>
@@ -259,8 +259,8 @@ export default function AdminUsersPage() {
           {/* Stats */}
           <div className="mt-4 pt-4 border-t border-gray-100">
             <p className="text-sm text-gray-600">
-              Showing <span className="font-semibold text-darkbrown">{users.length}</span> of{' '}
-              <span className="font-semibold text-darkbrown">{totalCount}</span> users
+              Showing <span className="font-semibold text-warmbrown">{users.length}</span> of{' '}
+              <span className="font-semibold text-warmbrown">{totalCount}</span> users
             </p>
           </div>
         </div>
@@ -283,22 +283,22 @@ export default function AdminUsersPage() {
                 <table className="w-full">
                   <thead className="bg-gradient-to-r from-rosegold/10 to-rosegold/5">
                     <tr>
-                      <th className="px-6 py-4 text-left text-xs font-semibold text-darkbrown uppercase tracking-wider">
+                      <th className="px-6 py-4 text-left text-xs font-semibold text-warmbrown uppercase tracking-wider">
                         User
                       </th>
-                      <th className="px-6 py-4 text-left text-xs font-semibold text-darkbrown uppercase tracking-wider">
+                      <th className="px-6 py-4 text-left text-xs font-semibold text-warmbrown uppercase tracking-wider">
                         Email
                       </th>
-                      <th className="px-6 py-4 text-left text-xs font-semibold text-darkbrown uppercase tracking-wider">
+                      <th className="px-6 py-4 text-left text-xs font-semibold text-warmbrown uppercase tracking-wider">
                         Role
                       </th>
-                      <th className="px-6 py-4 text-left text-xs font-semibold text-darkbrown uppercase tracking-wider">
+                      <th className="px-6 py-4 text-left text-xs font-semibold text-warmbrown uppercase tracking-wider">
                         Provider
                       </th>
-                      <th className="px-6 py-4 text-left text-xs font-semibold text-darkbrown uppercase tracking-wider">
+                      <th className="px-6 py-4 text-left text-xs font-semibold text-warmbrown uppercase tracking-wider">
                         Registered
                       </th>
-                      <th className="px-6 py-4 text-right text-xs font-semibold text-darkbrown uppercase tracking-wider">
+                      <th className="px-6 py-4 text-right text-xs font-semibold text-warmbrown uppercase tracking-wider">
                         Actions
                       </th>
                     </tr>
@@ -324,7 +324,7 @@ export default function AdminUsersPage() {
                               </div>
                             )}
                             <div>
-                              <p className="font-semibold text-darkbrown">{userData.name}</p>
+                              <p className="font-semibold text-warmbrown">{userData.name}</p>
                             </div>
                           </div>
                         </td>
@@ -415,7 +415,7 @@ export default function AdminUsersPage() {
       {showEditModal && selectedUser && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6">
-            <h2 className="text-2xl font-bold text-darkbrown mb-4 font-playfair">Edit User</h2>
+            <h2 className="text-2xl font-bold text-warmbrown mb-4 font-playfair">Edit User</h2>
             
             <div className="space-y-4 mb-6">
               <div className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl">
@@ -435,7 +435,7 @@ export default function AdminUsersPage() {
                   </div>
                 )}
                 <div>
-                  <p className="font-semibold text-darkbrown">{selectedUser.name}</p>
+                  <p className="font-semibold text-warmbrown">{selectedUser.name}</p>
                   <p className="text-sm text-gray-600">{selectedUser.email}</p>
                 </div>
               </div>
@@ -458,7 +458,7 @@ export default function AdminUsersPage() {
               )}
 
               <div>
-                <label className="block text-sm font-semibold text-darkbrown mb-2">
+                <label className="block text-sm font-semibold text-warmbrown mb-2">
                   User Role
                 </label>
                 <select

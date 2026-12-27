@@ -8,7 +8,7 @@ import Footer from '@/components/Footer'
 import ProductCard from '@/components/ProductCard'
 import SearchBar from '@/components/SearchBar'
 import { FiArrowRight } from 'react-icons/fi'
-import { GiDiamondRing, GiNecklace, GiEarrings } from 'react-icons/gi'
+import { GiDiamondRing, GiNecklace, GiEarrings, GiSparkles } from 'react-icons/gi'
 import { TbCirclesRelation } from 'react-icons/tb'
 
 type ProductListItem = {
@@ -95,6 +95,14 @@ export default function HomePage() {
       color: 'from-emerald-50 to-emerald-100',
       iconColor: 'text-emerald-700',
     },
+    {
+      name: 'Sets',
+      image: '/categories/sets.jpg',
+      href: '/products?category=sets',
+      icon: GiSparkles,
+      color: 'from-pink-50 to-pink-100',
+      iconColor: 'text-pink-700',
+    },
   ]
 
   return (
@@ -164,16 +172,18 @@ export default function HomePage() {
             <p className="text-center text-taupe text-xs md:text-sm mb-6 md:mb-12 lg:mb-16 font-light tracking-wide">
               Discover our curated collection of timeless jewelry
             </p>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-6 lg:gap-8">
-              {categories
-                .filter((category) => category.name === 'Earrings') // Hide Necklaces, Rings, and Bangles - to unhide, remove this filter line
-                .map((category) => {
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-6 lg:gap-8">
+              {categories.map((category, index) => {
                 const IconComponent = category.icon
                 return (
                   <Link
                     key={category.name}
                     href={category.href}
-                    className="group relative"
+                    className={`group relative ${
+                      index === categories.length - 1 && categories.length % 2 === 1
+                        ? 'col-span-2 sm:col-span-1'
+                        : ''
+                    }`}
                   >
                     {/* Card with mobile-optimized design */}
                     <div className="smooth-transform relative bg-pearl/80 rounded-2xl md:rounded-3xl border border-softgold/40 shadow-md md:shadow-luxury hover:shadow-xl md:hover:shadow-luxury-lg transition-shadow transition-transform transition-colors duration-300 md:duration-500 overflow-hidden hover:border-rosegold/60 active:scale-95 md:hover:-translate-y-3">

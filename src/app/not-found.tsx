@@ -1,8 +1,12 @@
 import Link from 'next/link'
+import Navbar from '@/components/Navbar'
+import Footer from '@/components/Footer'
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-champagne via-pearl to-champagne flex items-center justify-center px-8">
+    <>
+      <Navbar />
+      <div className="min-h-screen bg-gradient-to-b from-champagne via-pearl to-champagne pt-24 flex items-center justify-center px-8">
       <div className="max-w-2xl mx-auto text-center">
         <div className="mb-8">
           <h1 className="text-9xl font-playfair text-warmbrown mb-4">404</h1>
@@ -30,6 +34,8 @@ export default function NotFound() {
           </Link>
         </div>
       </div>
-    </div>
+      </div>
+      <Footer />
+    </>
   )
 }

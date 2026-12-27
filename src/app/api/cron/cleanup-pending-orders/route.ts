@@ -11,7 +11,6 @@
  * 
  * Setup: Configure this as a cron job in your hosting platform
  * - Vercel: Add to vercel.json
- * - Netlify: Add to netlify.toml
  * - Manual: Call this endpoint every hour via cron service
  */
 

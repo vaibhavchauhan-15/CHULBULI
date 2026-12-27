@@ -31,6 +31,13 @@ function ProductsContent() {
   const [searchQuery, setSearchQuery] = useState(searchParams.get('search') || '')
   const deferredSearchQuery = useDeferredValue(searchQuery)
 
+  useEffect(() => {
+    const paramCategory = searchParams.get('category') || 'all'
+    const paramSearch = searchParams.get('search') || ''
+    setCategory(paramCategory)
+    setSearchQuery(paramSearch)
+  }, [searchParams])
+
   const fetchProducts = useCallback(async (signal?: AbortSignal) => {
     try {
       const params = new URLSearchParams()
@@ -108,7 +115,7 @@ function ProductsContent() {
     { value: 'rings', label: 'Rings' },
     { value: 'bangles', label: 'Bangles' },
     { value: 'sets', label: 'Sets' },
-  ].filter(cat => cat.value === 'all' || cat.value === 'earrings') // Hide Necklaces, Rings, Bangles, Sets - to unhide, remove this filter
+  ]
 
   return (
     <>
@@ -131,6 +138,36 @@ function ProductsContent() {
                 placeholder="Search by product name (e.g., earrings, necklace, pearl...)"
                 autoFocus={false}
               />
+            </div>
+
+            {/* Mobile & Tablet Price/Sort Filters (visible below lg) */}
+            <div className="lg:hidden mt-4 grid grid-cols-3 gap-2 sm:gap-3 max-w-3xl">
+              <input
+                type="number"
+                aria-label="Minimum price"
+                placeholder="Min ₹"
+                value={minPrice}
+                onChange={(e) => setMinPrice(e.target.value)}
+                className="input-luxury text-sm px-3"
+              />
+              <input
+                type="number"
+                aria-label="Maximum price"
+                placeholder="Max ₹"
+                value={maxPrice}
+                onChange={(e) => setMaxPrice(e.target.value)}
+                className="input-luxury text-sm px-3"
+              />
+              <select
+                aria-label="Sort products"
+                value={sort}
+                onChange={(e) => setSort(e.target.value)}
+                className="input-luxury text-sm px-3 cursor-pointer"
+              >
+                <option value="latest">Latest</option>
+                <option value="price-asc">Price: Low</option>
+                <option value="price-desc">Price: High</option>
+              </select>
             </div>
           </div>
         </div>
@@ -282,17 +319,17 @@ export default function ProductsPage() {
     <>
       <Navbar />
       <Suspense fallback={
-        <main className="min-h-screen pt-24 px-4 pb-12">
+        <main className="min-h-screen pt-24 px-4 pb-12 bg-pearl">
           <div className="max-w-7xl mx-auto">
             <div className="animate-pulse">
-              <div className="h-12 bg-gray-200 rounded w-64 mb-8"></div>
+              <div className="h-12 bg-champagne rounded w-64 mb-8"></div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {[...Array(6)].map((_, i) => (
-                  <div key={i} className="card">
-                    <div className="aspect-square bg-gray-200"></div>
+                  <div key={i} className="card-luxury overflow-hidden">
+                    <div className="aspect-square bg-champagne"></div>
                     <div className="p-4 space-y-3">
-                      <div className="h-4 bg-gray-200 rounded w-3/4"></div>
-                      <div className="h-4 bg-gray-200 rounded w-1/2"></div>
+                      <div className="h-4 bg-champagne rounded w-3/4"></div>
+                      <div className="h-4 bg-champagne rounded w-1/2"></div>
                     </div>
                   </div>
                 ))}
@@ -303,7 +340,9 @@ export default function ProductsPage() {
       }>
         <ProductsContent />
       </Suspense>
-      <Footer />
+      <div className="pb-16 lg:pb-0">
+        <Footer />
+      </div>
     </>
   )
 }

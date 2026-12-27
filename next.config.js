@@ -1,16 +1,13 @@
 /** @type {import('next').NextConfig} */
-const path = require('path')
-
 const nextConfig = {
   experimental: {
     optimizePackageImports: ['react-icons'],
+    serverComponentsExternalPackages: ['cloudinary', 'bcryptjs', 'jsonwebtoken', 'resend'],
+    webpackBuildWorker: true,
   },
-  webpack: (config) => {
-    config.resolve.alias = {
-      ...config.resolve.alias,
-      '@': path.resolve(__dirname, './src'),
-    }
-    return config
+  onDemandEntries: {
+    maxInactiveAge: 30 * 1000,
+    pagesBufferLength: 3,
   },
   images: {
     remotePatterns: [
@@ -74,11 +71,11 @@ const nextConfig = {
             key: 'Content-Security-Policy',
             value: [
               "default-src 'self'",
-              "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://apis.google.com https://accounts.google.com https://www.gstatic.com https://chulbuli-jewels-store.firebaseapp.com https://mercury.phonepe.com https://mercury-stg.phonepe.com https://mercury-uat.phonepe.com https://mercury-t2.phonepe.com https://vercel.live https://*.vercel.app https://*.vercel-scripts.com https://*.netlify.app https://*.netlify.com",
+              "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://apis.google.com https://accounts.google.com https://www.gstatic.com https://chulbuli-jewels-store.firebaseapp.com https://mercury.phonepe.com https://mercury-stg.phonepe.com https://mercury-uat.phonepe.com https://mercury-t2.phonepe.com https://vercel.live https://*.vercel.app https://*.vercel-scripts.com",
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com https://vercel.live",
               "img-src 'self' data: https: blob:",
               "font-src 'self' data: https://fonts.gstatic.com",
-              "connect-src 'self' https://res.cloudinary.com https://accounts.google.com https://www.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseinstallations.googleapis.com https://chulbuli-jewels-store.firebaseapp.com https://*.firebaseio.com wss://*.firebaseio.com https://api.phonepe.com https://api-preprod.phonepe.com https://mercury.phonepe.com https://mercury-stg.phonepe.com https://mercury-uat.phonepe.com https://mercury-t2.phonepe.com https://vercel.live wss://vercel.live https://*.netlify.app https://*.netlify.com",
+              "connect-src 'self' https://res.cloudinary.com https://accounts.google.com https://www.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseinstallations.googleapis.com https://chulbuli-jewels-store.firebaseapp.com https://*.firebaseio.com wss://*.firebaseio.com https://api.phonepe.com https://api-preprod.phonepe.com https://mercury.phonepe.com https://mercury-stg.phonepe.com https://mercury-uat.phonepe.com https://mercury-t2.phonepe.com https://vercel.live wss://vercel.live",
               "frame-src 'self' https://accounts.google.com https://www.google.com https://chulbuli-jewels-store.firebaseapp.com https://mercury.phonepe.com https://mercury-stg.phonepe.com https://mercury-uat.phonepe.com https://mercury-t2.phonepe.com https://vercel.live",
               "frame-ancestors 'self'",
               "base-uri 'self'",

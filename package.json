@@ -7,11 +7,10 @@
     "npm": ">=9.0.0"
   },
   "scripts": {
-    "dev": "set NODE_OPTIONS=--max-old-space-size=4096 && next dev",
+    "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "analyze": "ANALYZE=true next build",
     "postbuild": "echo 'Build completed successfully'",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
@@ -62,8 +61,5 @@
     "validator": "^13.15.26",
     "zod": "^3.22.4",
     "zustand": "^4.5.0"
-  },
-  "devDependencies": {
-    "@netlify/plugin-nextjs": "^5.7.2"
   }
 }

@@ -14,7 +14,6 @@ declare global {
 const isProduction = process.env.NODE_ENV === 'production'
 const isServerless =
   process.env.VERCEL === '1' ||
-  process.env.NETLIFY === 'true' ||
   !!process.env.AWS_LAMBDA_FUNCTION_NAME
 
 const toBoundedNumber = (

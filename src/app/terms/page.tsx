@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import Navbar from '@/components/Navbar'
+import Footer from '@/components/Footer'
 
 export const metadata = {
   title: 'Terms & Conditions | Chulbuli Jewels',
@@ -7,7 +9,9 @@ export const metadata = {
 
 export default function TermsAndConditions() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-champagne via-pearl to-champagne py-16">
+    <>
+      <Navbar />
+      <div className="min-h-screen bg-gradient-to-b from-champagne via-pearl to-champagne pt-24 md:pt-28 pb-12 md:pb-16">
       {/* Header */}
       <div className="max-w-4xl mx-auto px-8 md:px-16">
         <div className="text-center mb-16">
@@ -181,6 +185,8 @@ export default function TermsAndConditions() {
           </a>
         </div>
       </div>
-    </div>
+      </div>
+      <Footer />
+    </>
   )
 }

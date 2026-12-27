@@ -1,0 +1,16 @@
+# Caching & Invalidation
+
+Every cache layer across browser storage, HTTP headers, client state, and serverless memory (Current).
+
+| Cache / Store | Location & Key | Lifetime / TTL | Invalidation Strategy | Cleared on Logout? |
+| --- | --- | --- | --- | --- |
+| Auth user snapshot | `localStorage` key `auth-storage` (`user`, `token: null`, `lastVerified`) | Persisted across reloads; `verifyAuth()` skips API call for `5 min` (`VERIFICATION_CACHE_MS`) | `401` from `/api/auth/verify` clears `user` & `lastVerified`; `setAuth()` refreshes timestamp | **Yes** (`logout()` clears `user`, `token`, `lastVerified`) |
+| Session cookie | Browser cookie `auth_token` (`HttpOnly`, `SameSite=Lax`) | `7 days` (`maxAge: 604800`) | Overwritten on login/signup/Google auth; expired on `/api/auth/logout`, `/api/user/{deactivate,delete}`, or `/api/auth/verify` `401` | **Yes** (`maxAge: 0`) |
+| Shopping cart | `localStorage` key `cart-storage` (`items`, `selectedItems`) | Indefinite | Manual `removeItem`, `updateQuantity(<=0)`, checkout/order-success removal; **bug**: `clearCart()` clears `items` without clearing `selectedItems` | **No** (persists in browser across accounts) |
+| Account tabs cache | `loadedTabs` + tab states in `src/app/account/page.tsx` | Component mount lifecycle | Mutations call `fetchData(tab, { force: true })` or update local arrays (`setAddresses`, `setProfile`) | **Yes** (redirect unmounts page) |
+| Admin SWR lists | `useSWR` cache (`/api/admin/{orders,products,reviews}?...`) | Page session (`revalidateOnFocus: false`, `keepPreviousData: true`) | Explicit `mutate()` after `POST`/`PUT`/`DELETE`; query-key change on `searchParams` update | **No** (cleared on page reload; `/admin` SSR guard blocks access) |
+| Storefront product list & detail | HTTP `Cache-Control` + browser `fetch` (`cache: 'force-cache'` on `/` and `/products/[id]`; `no-store` on `/products`) | `/api/products`: `public, s-maxage=60, swr=300` (ISR `revalidate=60`); `/api/products/[id]`: `s-maxage=120, swr=600` | TTL expiry only — admin product edits do **not** call `revalidatePath` or `revalidateTag` | No (public catalog) |
+| Auth verify & user orders/reviews HTTP | HTTP `Cache-Control: private` | `/api/auth/verify`: `private, max-age=300, swr=60`; `/api/orders` & `/api/user/reviews`: `private, max-age=30, swr=120` | `authStore` passes `cache: 'no-store'` on verify; `AccountPage` passes `cache: 'no-store'` on orders & reviews | `auth_token` cleared on logout |
+| Admin dashboard KPIs | `dashboardMemoryCache` (`Map`) + Next `unstable_cache` (`['admin-dashboard-stats']`) + `/admin` ISR (`revalidate=60`) + HTTP `private, max-age=180` | `3 min` (`180s`) per period (`1D`–`ALL`) per serverless isolate | TTL expiry only (no tag invalidation when orders/products change) | N/A (server-side) |
+| PhonePe OAuth token | Module var `cachedToken` (`src/lib/phonepe.ts`) | Until `expires_at - 300s` (default 24h fallback) | `getPhonePeToken(true)` forced refresh on token error or `401`/`UNAUTHORIZED` | N/A (server-side) |
+| IP rate limit buckets | Module object `rateLimitStore` (`src/lib/rateLimit.ts`) | `1m`–`15m` per key; cleanup interval every `5m` | Window expiration per serverless isolate | N/A (server-side) |

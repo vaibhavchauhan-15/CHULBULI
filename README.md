@@ -1743,11 +1743,11 @@ npm run db:seed
 
 ### 🎯 Deployment Strategy
 
-This project uses a **dual-deployment strategy** for optimal workflow and environment separation:
+This project deploys exclusively on **Vercel**:
 
 | Branch | Platform | Environment | Purpose | URL |
 |--------|----------|-------------|---------|-----|
-| **`main`** | Netlify | Production | Live site for customers | `chulbulijewels.in` |
+| **`main`** | Vercel | Production | Live site for customers | `chulbulijewels.in` |
 | **`develop`** | Vercel | Preview | Testing with sandbox APIs | `chulbuli-*.vercel.app` |
 
 #### Git Workflow
@@ -1766,71 +1766,15 @@ git checkout develop
 git merge feature/your-feature
 git push origin develop  # Auto-deploys to Vercel Preview
 
-# Merge to main for production
-git checkout main
-git merge develop
-git push origin main  # Auto-deploys to Netlify Production
+# Merge to main for production (via PR)
+git push origin main  # Auto-deploys to Vercel Production
 ```
 
 ---
 
-### 🔵 Netlify Deployment (Production)
+### 🟢 Vercel Deployment (Production & Preview)
 
-**Netlify** hosts the production site for end users with production payment APIs.
-
-#### Quick Deploy
-
-1. **Push to Main Branch**
-   ```bash
-   git checkout main
-   git add .
-   git commit -m "Ready for production"
-   git push origin main
-   ```
-
-2. **Connect to Netlify**
-   - Log in to [Netlify](https://netlify.com)
-   - Click "Add new site" → "Import an existing project"
-   - Select your repository
-   - **Branch to deploy:** `main`
-   - Netlify will auto-detect the `netlify.toml` configuration
-
-3. **Set Environment Variables**
-   
-   In Netlify Dashboard → Site settings → Environment variables:
-   
-   ```bash
-   # Production Values
-   NODE_ENV=production
-   DATABASE_URL=postgresql://...  # Production database
-   JWT_SECRET=your_production_secret
-   
-   # PhonePe PRODUCTION
-   PHONEPE_CLIENT_ID=your_production_client_id
-   PHONEPE_CLIENT_SECRET=your_production_secret
-   PHONEPE_BASE_URL=https://api.phonepe.com/apis/hermes
-   PHONEPE_AUTH_URL=https://api.phonepe.com/apis/hermes/v1/oauth/token
-   
-   # Firebase, Cloudinary, Supabase (all production credentials)
-   # See .env.example for complete list
-   ```
-
-4. **Update External Services**
-   - **Firebase**: Add your Netlify domain to authorized domains
-   - **PhonePe**: Submit production domain for approval
-   - **Database**: Allow connections from Netlify
-
-5. **Deploy** - Your site will be live at `https://chulbulijewels.in`
-
-#### Configuration Files
-- **`netlify.toml`** - Build configuration, redirects, headers
-- **`next.config.js`** - Security headers and CSP
-
----
-
-### 🟢 Vercel Deployment (Preview/Development)
-
-**Vercel** provides fast preview deployments for testing with sandbox APIs.
+**Vercel** hosts both production (`main`) and preview (`develop` and PRs) environments.
 
 #### Quick Deploy
 
@@ -1848,18 +1792,19 @@ git push origin main  # Auto-deploys to Netlify Production
    vercel link
    ```
 
-3. **Push to Develop Branch**
+3. **Deploy Branches**
    ```bash
-   git checkout develop
-   git add .
-   git commit -m "Ready for preview"
-   git push origin develop  # Auto-deploys to Vercel
+   git push origin develop  # Auto-deploys to Vercel Preview
+   git push origin main     # Auto-deploys to Vercel Production
    ```
 
 4. **Manual Deploy (Optional)**
    ```bash
    # Deploy current branch to preview
    vercel --env=preview
+
+   # Deploy to production
+   vercel --prod
    
    # Check deployment status
    vercel ls
@@ -1869,46 +1814,22 @@ git push origin main  # Auto-deploys to Netlify Production
    
    Using Vercel CLI:
    ```bash
-   # Add variables for preview environment
+   # Add variables for preview or production environment
    vercel env add PHONEPE_CLIENT_ID preview
    vercel env add PHONEPE_CLIENT_SECRET preview
    # ... add all variables from .env.example
    ```
-   
-   Or via Vercel Dashboard → Settings → Environment Variables:
-   
-   ```bash
-   # Preview Environment (Sandbox APIs)
-   NODE_ENV=development
-   
-   # PhonePe SANDBOX
-   PHONEPE_CLIENT_ID=your_sandbox_client_id
-   PHONEPE_CLIENT_SECRET=your_sandbox_secret
-   PHONEPE_BASE_URL=https://api-preprod.phonepe.com/apis/pg-sandbox
-   PHONEPE_AUTH_URL=https://api-preprod.phonepe.com/apis/pg-sandbox/v1/oauth/token
-   
-   # Same Firebase, Cloudinary, Supabase as development
-   # See .env.example and doc/PHONEPE-PRODUCTION-DEPLOYMENT.md
-   ```
 
 #### Configuration Files
-- **`vercel.json`** - Vercel-specific build config and branch settings
-- **Git Integration**: Only `develop` branch deploys to Vercel
-- **`main` branch disabled** in `vercel.json` to avoid conflicts
-
-#### Vercel Preview URLs
-
-Vercel automatically creates preview URLs for:
-- **Develop branch**: `chulbuli-git-develop-*.vercel.app`
-- **Pull requests**: `chulbuli-pr-123-*.vercel.app`
-- **Feature branches**: Can be enabled if needed
+- **`vercel.json`** - Vercel-specific build config, headers, redirects, crons, and branch deployment settings (`main` and `develop` enabled)
+- **`next.config.js`** - Security headers and CSP
 
 ---
 
 ### 📊 Environment Comparison
 
-| Feature | Production (Netlify) | Preview (Vercel) |
-|---------|---------------------|------------------|
+| Feature | Production (Vercel `main`) | Preview (Vercel `develop`) |
+|---------|----------------------------|----------------------------|
 | **Branch** | `main` | `develop` |
 | **Database** | Production DB | Development/Staging DB |
 | **PhonePe** | Production API | Sandbox API |
@@ -1919,38 +1840,11 @@ Vercel automatically creates preview URLs for:
 
 ---
 
-### 🔄 Continuous Deployment
+### 🌐 Custom Domain Setup (Vercel)
 
-Both platforms provide automatic deployments:
-
-**Netlify** (Production):
-- Deploys on every push to `main` branchs
-- Manual rollback available
-- Deploy logs and build analytics
-
-**Vercel** (Preview):
-- Deploys on every push to `develop` branch
-- Preview deployments for pull requests
-- Instant rollback to previous deployments
-- Comment previews on GitHub PRs
-
----
-
-### 🌐 Custom Domain Setup
-
-#### Netlify (Production)
-1. Netlify Dashboard → Domain management
-2. Add custom domain: `chulbulijewels.in`
-3. Update DNS records:
-   ```
-   A Record: @ → 75.2.60.5
-   CNAME: www → [site-name].netlify.app
-   ```
-4. SSL auto-provisioned (Let's Encrypt)
-
-#### Vercel (Preview)
-- Use default `*.vercel.app` domains for preview
-- Custom domains not needed for development/testing
+1. Vercel Dashboard → Project Settings → Domains
+2. Add `chulbulijewels.in` and `www.chulbulijewels.in`
+3. Configure DNS records as instructed by Vercel (SSL auto-provisioned)
 
 ---
 
@@ -1959,7 +1853,6 @@ Both platforms provide automatic deployments:
 - 📖 **PhonePe Production Setup**: See [doc/PHONEPE-PRODUCTION-DEPLOYMENT.md](doc/PHONEPE-PRODUCTION-DEPLOYMENT.md)
 - 📖 **Environment Variables**: See [.env.example](.env.example)
 - 📖 **Vercel Docs**: [vercel.com/docs](https://vercel.com/docs)
-- 📖 **Netlify Docs**: [docs.netlify.com](https://docs.netlify.com)
 
 </div>
 

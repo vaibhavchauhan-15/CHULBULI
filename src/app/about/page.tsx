@@ -1,5 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
+import Navbar from '@/components/Navbar'
+import Footer from '@/components/Footer'
 import { FiHeart, FiAward, FiShield, FiUsers } from 'react-icons/fi'
 import { GiJewelCrown, GiDiamondRing, GiSparkles } from 'react-icons/gi'
 
@@ -10,7 +12,9 @@ export const metadata = {
 
 export default function AboutUs() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-champagne via-pearl to-champagne pt-20 md:pt-24 pb-12 md:pb-16">
+    <>
+      <Navbar />
+      <div className="min-h-screen bg-gradient-to-b from-champagne via-pearl to-champagne pt-20 md:pt-24 pb-12 md:pb-16">
       {/* Header */}
       <div className="max-w-6xl mx-auto px-4 md:px-8 lg:px-16">
         <div className="text-center mb-8 md:mb-12 lg:mb-16">
@@ -288,6 +292,8 @@ export default function AboutUs() {
           </div>
         </div>
       </div>
-    </div>
+      </div>
+      <Footer />
+    </>
   )
 }
