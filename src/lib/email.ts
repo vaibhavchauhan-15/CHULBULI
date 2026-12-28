@@ -1,6 +1,19 @@
 import { Resend } from "resend";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+let resendClient: Resend | null = null;
+let resendClientKey: string | null = null;
+
+function getResendClient(): Resend {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  if (!apiKey) {
+    throw new Error("Missing RESEND_API_KEY environment variable");
+  }
+  if (!resendClient || resendClientKey !== apiKey) {
+    resendClient = new Resend(apiKey);
+    resendClientKey = apiKey;
+  }
+  return resendClient;
+}
 
 interface OrderItem {
   name: string;
@@ -90,6 +103,7 @@ export async function sendOrderConfirmationEmail(order: OrderEmailData) {
       : `${baseUrl}/logo_desktop.png`;
 
     // Send email using Resend
+    const resend = getResendClient();
     const result = await resend.emails.send({
       from: "Chulbuli Jewels <support@chulbulijewels.in>",
       to: order.customerEmail,
