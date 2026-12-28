@@ -3,8 +3,8 @@
 Exact packages and versions verified from `package.json`, `package-lock.json`, `.nvmrc`, and config files (Current).
 
 ## Runtime & Package Management
-- **Node.js**: `>=18.0.0` (`package.json` `engines`), `.nvmrc` pins `20`, CI runs `20` (`.github/workflows/pr-checks.yml`; local observed: `v22.24.0`).
-- **Package Manager**: `npm` `>=9.0.0` (`package.json` `engines`) with `package-lock.json` lockfile v3 (local observed: `11.17.0`).
+- **Node.js**: Vercel Project Settings target `24.x` (`package.json` `engines.node` removed on `fix/email-and-vercel-build-warnings` so Vercel honors Project Settings instead of overriding to `26.x`), `.nvmrc` pins `20`, CI runs `20` (`.github/workflows/pr-checks.yml`; local observed: `v22.24.0`).
+- **Package Manager**: `npm` `>=9.0.0` (`package.json` `engines`) with `package-lock.json` lockfile v3 (local observed: `11.17.0`; duplicate `pnpm-lock.yaml` / `pnpm-workspace.yaml` also present in repo since `47d7f6a`).
 
 ## Core Framework & Language
 - **Next.js**: `14.1.0` (pinned exact; App Router, `next.config.js` with `optimizePackageImports: ['react-icons']`, `serverComponentsExternalPackages: ['cloudinary', 'bcryptjs', 'jsonwebtoken', 'resend']`, `webpackBuildWorker: true`, bounded `onDemandEntries`, `removeConsole` in prod, `images.remotePatterns` for Cloudinary, Unsplash, Google avatars).

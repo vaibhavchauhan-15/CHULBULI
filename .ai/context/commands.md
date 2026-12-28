@@ -11,8 +11,7 @@ All commands verified on Windows PowerShell (`Node v22.24.0`, `npm 11.17.0`, `Su
 | Production server | `npm run start` | Not run (daemon; requires successful `npm run build`). |
 | Lint | `npm run lint` | **Passed** (`exit 0`, `next lint`: `✔ No ESLint warnings or errors`). |
 | Type check | `npx tsc --noEmit` | **Passed** (`exit 0`; no `typecheck` script in `package.json`, run directly; `tsconfig.json` excludes `drizzle.config.ts` and `scripts/**/*.ts`). |
-| Production build (default) | `npm run build` | **Failed** (`exit 1`, 31s): compiled & type-checked, then failed at `Collecting page data` for `/api/payment/phonepe/webhook` (`Error: Missing API key` in `src/lib/email.ts` top-level `new Resend(process.env.RESEND_API_KEY)`). |
-| Production build (with `RESEND_API_KEY`) | `$env:RESEND_API_KEY="re_ci_placeholder"; npm run build` | **Passed** (`exit 0`, 31s): built all 37 static pages (`○`) and dynamic/API routes (`λ`), `First Load JS shared by all: 84.1 kB`. |
+| Production build | `npm run build` | **Passed** (`exit 0`, 1m1s without `RESEND_API_KEY` after lazy `Resend` init in `193785b`): built all 37 static pages (`○`) and dynamic/API routes (`λ`), `First Load JS shared by all: 84.1 kB`. |
 | Automated tests | *Not configured* | **Not found** — no `test` script, Jest, Vitest, or Playwright in `package.json`. |
 | Dependency audit | `npm audit` / `npm audit --audit-level=high` | **Failed** (`exit 1`): **56 vulnerabilities** (`3 low`, `20 moderate`, `27 high`, `6 critical`), including `next@14.1.0`, `next-auth`, `zod`, `protobufjs`. |
 

@@ -15,8 +15,7 @@ Verified code violations, duplication, and structural risks ranked by severity. 
 5. **Client-trusted `userId`/`paymentStatus` & Checkout total mismatch**
    - `POST /api/orders` reads `userId` and `paymentStatus` directly from the JSON request body without verifying `auth_token` (allowing order attribution or `paymentStatus: 'completed'` spoofing), and `POST /api/payment/phonepe/create` reads `userId` from body without verifying `auth_token`.
    - Both endpoints compute `totalPrice` from `itemPrice * quantity` only, ignoring `shippingCost` and `gstAmount` shown in `src/app/checkout/page.tsx` (`subtotal + shipping + 3% GST`).
-6. **Top-level `Resend` instantiation breaks `npm run build` without `RESEND_API_KEY`**
-   - `src/lib/email.ts` runs `new Resend(process.env.RESEND_API_KEY)` at import time, failing `next build` during page-data collection (`/api/payment/phonepe/webhook` / `status`).
+6. **Resolved on `main` (`193785b`) & `fix/email-and-vercel-build-warnings`**: `src/lib/email.ts` now lazily initializes `Resend` inside `getResendClient()` (unblocking `npm run build` without `RESEND_API_KEY`) and checks `result.error` on `resend.emails.send()`. Remaining build hygiene item: duplicate `pnpm-lock.yaml` / `pnpm-workspace.yaml` committed in `fe045ad` / `47d7f6a` alongside `package-lock.json`.
 
 ## High
 7. **Live Supabase database schema drift vs `src/lib/db/schema.ts`**

@@ -6,7 +6,7 @@
   - `npm ci`: **Passed** (`exit 0`, 712 packages).
   - `npm run lint` (`next lint`): **Passed** (`exit 0`, zero ESLint warnings or errors).
   - `npx tsc --noEmit`: **Passed** (`exit 0`).
-  - `npm run build`: **Failed** (`exit 1`) without `RESEND_API_KEY` (`src/lib/email.ts` top-level `new Resend(...)`); **Passed** (`exit 0`, 37 static pages + dynamic/API routes) when `RESEND_API_KEY` is provided.
+  - `npm run build`: **Passed** (`exit 0`, 37 static pages + dynamic/API routes, without `RESEND_API_KEY` after lazy `Resend` init in `193785b`).
   - `npm audit`: **Failed** (`exit 1`) — `56 vulnerabilities` (`3 low`, `20 moderate`, `27 high`, `6 critical`).
 - **Existing Manual Scripts (`scripts/`, Not Run)**:
   - *Broken*: `scripts/test-db.js` (requires removed `@prisma/client`); `scripts/test-auth.js` (requires uninstalled `node-fetch`).

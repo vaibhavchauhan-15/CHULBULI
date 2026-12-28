@@ -9,7 +9,7 @@ Prioritized from verified code audits (`.ai/architecture/known-issues.md`, `.ai/
    - Derive `userId` server-side from `verifyToken()` and enforce server `paymentStatus` in `POST /api/orders` and `POST /api/payment/phonepe/create`.
    - Execute `SELECT ... FOR UPDATE` and stock updates on `tx` (not `pool.query`) inside `db.transaction` across `orders/route.ts` and `phonepe/{create,status,webhook}/route.ts`.
    - Reconcile checkout UI shipping (`₹59`/`₹149` vs `₹500`/`₹999` free threshold) + 3% GST with server-side `totalPrice`.
-4. **Fix `RESEND_API_KEY` build blocker**: Add `RESEND_API_KEY` to `.env.example` and initialize `Resend` lazily inside `src/lib/email.ts` so `npm run build` succeeds without build-time secrets.
+4. **Remove duplicate `pnpm` lockfiles (requires deletion approval)**: Remove `pnpm-lock.yaml` and `pnpm-workspace.yaml` (committed in `fe045ad`/`47d7f6a`) so Vercel stops detecting `pnpm@10.x` alongside `package-lock.json` (`npm ci`). *(Lazy `Resend` init + `.env.example` `RESEND_API_KEY` resolved in `193785b`; silent `result.error` bug & `engines.node` resolved on `fix/email-and-vercel-build-warnings`.)*
 5. **Rotate leaked credentials**: Rotate the PostgreSQL password hardcoded in `scripts/test-pooler-connection.js` and scrub committed DB/sandbox credentials from `scripts/` and `doc/`.
 6. **Configure GitHub branch protection on `main`**: Require PRs, require `PR Checks / verify` status check, block force pushes and branch deletions.
 

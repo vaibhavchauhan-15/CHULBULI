@@ -57,6 +57,19 @@ export async function sendOrderConfirmationEmail(order: OrderEmailData) {
       )
       .join("");
 
+    const safeTransactionId = order.transactionId
+      ? order.transactionId.replace(/[&<>"']/g, (char) => {
+          const entities: Record<string, string> = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;",
+          };
+          return entities[char] || char;
+        })
+      : null;
+
     // Build payment details HTML based on payment method - table-based with explicit backgrounds
     const paymentDetails =
       order.paymentMethod === "cod"
@@ -73,7 +86,7 @@ export async function sendOrderConfirmationEmail(order: OrderEmailData) {
                <td style="padding: 15px; background-color: #E8F5E9;">
                  <p style="margin: 0 0 8px 0; font-size: 15px; color: #5A3E2B; font-weight: 600;">💳 Payment Method: Online Payment</p>
                  <p style="margin: 0 0 8px 0; font-size: 14px; color: #2E7D32;"><strong>Status:</strong> <span style="color: #388E3C;">✅ Successful</span></p>
-                 ${order.transactionId ? `<p style="margin: 0; font-size: 14px; color: #2E7D32;"><strong>Transaction ID:</strong> ${order.transactionId}</p>` : ''}
+                 ${safeTransactionId ? `<p style="margin: 0; font-size: 14px; color: #2E7D32;"><strong>Transaction ID:</strong> ${safeTransactionId}</p>` : ''}
                </td>
              </tr>
            </table>`;
@@ -97,10 +110,13 @@ export async function sendOrderConfirmationEmail(order: OrderEmailData) {
     `;
 
     // Logo URL - Always use production domain for emails (localhost won't work in email clients)
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://chulbulijewels.in';
-    const logoUrl = baseUrl.includes('localhost') 
-      ? 'https://chulbulijewels.in/logo_desktop.png' 
-      : `${baseUrl}/logo_desktop.png`;
+    const rawBaseUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://chulbulijewels.in')
+      .trim()
+      .replace(/\/+$/, '');
+    const logoUrl =
+      !rawBaseUrl || /(localhost|127\.0\.0\.1)/i.test(rawBaseUrl)
+        ? 'https://chulbulijewels.in/logo_desktop.png'
+        : `${rawBaseUrl}/logo_desktop.png`;
 
     // Send email using Resend
     const resend = getResendClient();
@@ -297,6 +313,16 @@ export async function sendOrderConfirmationEmail(order: OrderEmailData) {
         </html>
       `,
     });
+
+    if (result.error) {
+      console.error("❌ Email sending failed:", {
+        orderId: order.id,
+        orderNumber: order.orderNumber,
+        error: result.error,
+      });
+
+      return { success: false, error: result.error };
+    }
 
     console.log("✅ Order confirmation email sent successfully:", {
       orderId: order.id,

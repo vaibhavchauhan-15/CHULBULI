@@ -14,6 +14,6 @@ Every bug fix must include a regression test that **fails before the fix and pas
 - **Production Webhook Block**: `middleware.ts` returning `403 Invalid request origin` on server-to-server `POST /api/payment/phonepe/webhook` when `Origin`/`Referer` are absent.
 - **Broken Transaction Lock & Rollback**: `pool.query` called inside `db.transaction` (`orders`, `phonepe/{create,status,webhook}`) failing to hold `FOR UPDATE` locks or roll back stock updates.
 - **Order Tampering & Total Mismatch**: `POST /api/orders` trusting client `userId`/`paymentStatus` and storing `subtotal` while Checkout UI bills `subtotal + shipping + 3% GST`.
-- **Build Blocker**: `npm run build` crashing in `src/lib/email.ts` (`new Resend(...)`) when `RESEND_API_KEY` is absent.
+- **Build Blocker & Silent Email Error (`src/lib/email.ts`)**: Resolved lazy `Resend` init (`193785b`) so `npm run build` passes without `RESEND_API_KEY`; `sendOrderConfirmationEmail()` also inspects `result.error` rather than logging success on Resend API rejection (`fix/email-and-vercel-build-warnings`).
 - **Duplicate PhonePe Completion**: Concurrent `webhook` + `status` polling double-deducting stock or sending duplicate confirmation emails.
 - **Cart State & Mobile Filters**: `cartStore.clearCart()` leaving stale `selectedItems`, and `/products` hiding price/sort filters below `1024px`.

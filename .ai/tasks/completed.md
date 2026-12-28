@@ -2,6 +2,13 @@
 
 Newest first. When this file exceeds ~150 lines, move older entries into an `archive/` subfolder under `.ai/tasks/`.
 
+## 2026-12-28 — Fix Resend email error handling & Vercel `engines.node` warning
+- **Branch**: `fix/email-and-vercel-build-warnings` (branched from `main` at `193785b`)
+- **Files changed**: `src/lib/email.ts`, `package.json`, plus `.ai/` docs (`tasks/{active,pending,completed}.md`, `architecture/known-issues.md`, `context/{commands,project-overview,tech-stack}.md`, `production/{deployment,pre-merge-checklist}.md`, `system-design/reliability.md`, `testing/{regression-testing,testing-strategy}.md`).
+- **Why**: Commit `47d7f6a` on `main` had reverted `src/lib/email.ts` to top-level `new Resend(process.env.RESEND_API_KEY)` (`8fb27a6`), breaking Vercel's `next build` (`Collecting page data` for `/api/orders` and `/api/payment/phonepe/status`). Lazy `Resend` init was restored in `193785b`, and this branch fixes three remaining issues observed in `src/lib/email.ts` and the Vercel build log: (1) `sendOrderConfirmationEmail()` now checks `result.error` returned by `resend@6.x` instead of falsely logging success on API failure, normalizes `NEXT_PUBLIC_APP_URL` trailing slashes / `127.0.0.1` for `logoUrl`, and HTML-escapes `order.transactionId`; (2) `package.json` removes unbounded `"node": ">=18.0.0"` from `"engines"` so Vercel honors Project Settings (`24.x`) instead of overriding to `26.x`; (3) `.ai/` docs were synced with `193785b` and current repo state.
+- **Checks run**: `npm run lint` (`exit 0`), `npx tsc --noEmit` (`exit 0`), `npm run build` without `RESEND_API_KEY` (`exit 0`, 37 static pages + dynamic/API routes), `git ls-files ".env*"` (`.env.example` only), `git grep -c` secret scan (pre-existing hits in `scripts/` & `doc/`), and `npm audit --audit-level=high` (`exit 1`: 56 vulnerabilities — 3 low, 20 moderate, 27 high, 6 critical).
+- **Follow-ups**: Pause for explicit user approval before committing/pushing/merging `fix/email-and-vercel-build-warnings` to `main`, deleting duplicate `pnpm-lock.yaml` / `pnpm-workspace.yaml`, or upgrading `next@14.1.0` (`package.json` / `package-lock.json`).
+
 ## 2026-12-27 — Unhide all categories, pages, and tabs & fix page visibility
 - **Branch**: `feat/unhide-pages-and-tabs`
 - **Files changed**: `src/components/{Navbar,Footer,ProductFormModal}.tsx`, `src/app/{page,not-found}.tsx`, `src/app/products/{page,[id]/page}.tsx`, `src/app/{about,care,contact,help,privacy,refund,returns,shipping,terms}/page.tsx`, `src/app/{order-success,payment-failed}/page.tsx`, `src/app/admin/{users,reviews}/page.tsx`, plus `.ai/{design/screen-audit,tasks/{active,pending,completed}}.md`.

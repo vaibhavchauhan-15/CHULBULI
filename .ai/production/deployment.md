@@ -17,10 +17,10 @@
 | **Firebase OAuth** | `FIREBASE_SERVICE_ACCOUNT_KEY` *(base64 JSON)*, `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID`, `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`, `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`, `NEXT_PUBLIC_FIREBASE_APP_ID`, `NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID` |
 | **Cloudinary** | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_URL` |
 | **PhonePe v2** | `PHONEPE_CLIENT_ID`, `PHONEPE_CLIENT_SECRET`, `PHONEPE_CLIENT_VERSION`, `PHONEPE_BASE_URL`, `PHONEPE_AUTH_URL`, `PHONEPE_WEBHOOK_URL`, `PHONEPE_WEBHOOK_USERNAME`, `PHONEPE_WEBHOOK_PASSWORD` |
-| **Email (Resend)** | `RESEND_API_KEY` *(currently required at build & runtime by `src/lib/email.ts`; missing from `.env.example`)* |
+| **Email (Resend)** | `RESEND_API_KEY` *(required at runtime when sending emails via `src/lib/email.ts`; lazily initialized so builds succeed without it)* |
 
 ## Pre-Release & Post-Deploy Smoke Checks
 1. Ensure all gates in `.ai/production/pre-merge-checklist.md` pass and `.env` vars are configured for the target Vercel environment (`Preview` vs `Production`).
 2. Verify `GET /api/health` returns `200` (`status: "healthy"`, `database.connected: true`).
 3. Verify `GET /api/payment/phonepe/verify-env` reports `isConfigValid: true`, `detectedEnvironment: "PRODUCTION"`, HTTPS enabled, and non-localhost URLs on `main` (and `GET /api/payment/phonepe/test` returns `404` in production).
-4. **Active Deployment Blockers**: Missing `RESEND_API_KEY` locally/in `.env.example`, `vercel.json` cron pointing to `/api/cron/cleanup` instead of `/api/cron/cleanup-pending-orders`, and `middleware.ts` production origin check blocking server-to-server webhook `POST`s.
+4. **Active Deployment Blockers**: `vercel.json` cron pointing to `/api/cron/cleanup` instead of `/api/cron/cleanup-pending-orders`, `vercel.json` `git.deploymentEnabled.main: false` vs dashboard `main` builds, duplicate `pnpm-lock.yaml`/`pnpm-workspace.yaml` alongside `package-lock.json`, and `middleware.ts` production origin check blocking server-to-server webhook `POST`s.

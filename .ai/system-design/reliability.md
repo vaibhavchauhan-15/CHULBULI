@@ -4,8 +4,7 @@
 - **Database Helpers (`src/lib/db/client.ts`)**: `withDatabase()` wraps query errors with connection-failure diagnostics; `checkDatabaseConnection()` powers `GET /api/health` (`503` on failure).
 - **Service Errors (`src/lib/services/service-error.ts`)**: Admin routes catch `ServiceError` and map status codes via `getServiceErrorStatus(error, 500)`.
 - **React Error Boundaries**: Root `src/app/layout.tsx` wraps the app in `src/components/ErrorBoundary.tsx`; every `/admin/*` segment adds `error.tsx` rendering `AdminPageErrorFallback.tsx`. Storefront segments (`/products`, `/cart`, `/checkout`, `/account`) lack segment-level `error.tsx`.
-- **Non-Blocking Email (`src/lib/email.ts`)**: `sendOrderConfirmationEmail()` catches Resend errors internally and callers attach `.catch()`, preventing email failures from aborting order creation or payment verification.
-- **Resend Startup Failure**: Top-level `new Resend(process.env.RESEND_API_KEY)` throws at module load if the key is missing, breaking `next build` and any cold-start route importing `email.ts`.
+- **Non-Blocking Email (`src/lib/email.ts`)**: `getResendClient()` initializes `Resend` lazily at send time (preventing `next build` / cold-start import crashes when `RESEND_API_KEY` is unset); `sendOrderConfirmationEmail()` checks both `result.error` and thrown exceptions and callers attach `.catch()`, preventing email failures from aborting order creation or payment verification.
 
 ## Transactional Atomicity, Retries & Idempotency
 - **Broken Transaction Boundary (`pool.query` inside `db.transaction`)**:
