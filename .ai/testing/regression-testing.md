@@ -10,7 +10,7 @@ Every bug fix must include a regression test that **fails before the fix and pas
 
 ## Priority Regression Backlog (From Verified Defects)
 - **JWT Fallback Exploit**: `/api/user/*` accepting tokens signed with `'your-secret-key'` or missing `JWT_SECRET` instead of delegating to `verifyToken()` in `src/lib/auth.ts`.
-- **Cron Auth Fallback & Method/Path Drift**: `/api/cron/cleanup-pending-orders` accepting `'your-secret-key'`, plus `vercel.json` pointing to `/api/cron/cleanup` (`GET` Bearer mismatch).
+- **Cron Auth Fallback & Method/Path Drift**: Resolved on `fix/vercel-build-and-routing` (`/api/cron/cleanup-pending-orders` now fails closed without `CRON_SECRET`, verifies with `crypto.timingSafeEqual`, supports Vercel Cron `GET` Bearer execution, and aligns `vercel.json` cron path).
 - **Production Webhook Block**: `middleware.ts` returning `403 Invalid request origin` on server-to-server `POST /api/payment/phonepe/webhook` when `Origin`/`Referer` are absent.
 - **Broken Transaction Lock & Rollback**: `pool.query` called inside `db.transaction` (`orders`, `phonepe/{create,status,webhook}`) failing to hold `FOR UPDATE` locks or roll back stock updates.
 - **Order Tampering & Total Mismatch**: `POST /api/orders` trusting client `userId`/`paymentStatus` and storing `subtotal` while Checkout UI bills `subtotal + shipping + 3% GST`.

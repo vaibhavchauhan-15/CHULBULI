@@ -1,3 +1,7 @@
+import { Suspense } from 'react'
+import AdminNavbar from '@/components/AdminNavbar'
+import AdminLoadingSkeleton from '@/components/admin/AdminLoadingSkeleton'
+import AdminPageContainer from '@/components/admin/AdminPageContainer'
 import AdminOrdersClient from '@/components/admin/AdminOrdersClient'
 import { listAdminOrdersService } from '@/lib/services/admin/admin-orders.service'
 
@@ -24,10 +28,21 @@ export default async function AdminOrdersPage({ searchParams }: PageProps) {
   })
 
   return (
-    <AdminOrdersClient
-      initialOrders={result.items}
-      initialPagination={result.pagination}
-      initialFilters={{ search, status }}
-    />
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-gradient-to-br from-champagne via-pearl to-sand">
+          <AdminNavbar />
+          <AdminPageContainer maxWidth="wide">
+            <AdminLoadingSkeleton type="table" count={5} />
+          </AdminPageContainer>
+        </div>
+      }
+    >
+      <AdminOrdersClient
+        initialOrders={result.items}
+        initialPagination={result.pagination}
+        initialFilters={{ search, status }}
+      />
+    </Suspense>
   )
 }

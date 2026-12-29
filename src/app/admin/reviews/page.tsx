@@ -1,10 +1,11 @@
 'use client'
 
-import { useMemo } from 'react'
+import { Suspense, useMemo } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import useSWR from 'swr'
 import AdminNavbar from '@/components/AdminNavbar'
+import AdminLoadingSkeleton from '@/components/admin/AdminLoadingSkeleton'
 import {
   FiCheck,
   FiX,
@@ -36,7 +37,7 @@ const fetcher = async (url: string): Promise<ReviewsPayload> => {
   return response.json()
 }
 
-export default function AdminReviewsPage() {
+function AdminReviewsContent() {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -204,10 +205,7 @@ export default function AdminReviewsPage() {
   const approvedCount = reviews.filter((review: any) => review.approved).length
 
   return (
-    <div className="min-h-screen bg-champagne">
-      <AdminNavbar />
-
-      <main className="px-4 md:px-6 py-6 md:py-8 pb-24 lg:pb-8 overflow-y-auto min-h-screen max-w-[1800px] mx-auto">
+    <main className="px-4 md:px-6 py-6 md:py-8 pb-24 lg:pb-8 overflow-y-auto min-h-screen max-w-[1800px] mx-auto">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 md:mb-8 gap-4">
           <div>
             <h1 className="text-xl md:text-2xl font-playfair font-semibold text-warmbrown mb-1">Review Moderation</h1>
@@ -379,6 +377,22 @@ export default function AdminReviewsPage() {
           </div>
         )}
       </main>
+  )
+}
+
+export default function AdminReviewsPage() {
+  return (
+    <div className="min-h-screen bg-champagne">
+      <AdminNavbar />
+      <Suspense
+        fallback={
+          <main className="px-4 md:px-6 py-6 md:py-8 pb-24 lg:pb-8 min-h-screen max-w-[1800px] mx-auto">
+            <AdminLoadingSkeleton type="list" count={3} />
+          </main>
+        }
+      >
+        <AdminReviewsContent />
+      </Suspense>
     </div>
   )
 }

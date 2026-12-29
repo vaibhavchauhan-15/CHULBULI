@@ -29,11 +29,11 @@ Chulbuli Jewels is a full-stack B2C women's fashion jewelry e-commerce web appli
   - Period analytics (`1D`–`ALL`), paginated orders + status workflow, product CRUD + Cloudinary WebP uploads, review approval/deletion, and user role management.
 - **Informational & Policy Pages**: `/about`, `/contact` (note: client-only simulated submit, no email/API backend), `/help`, `/shipping`, `/returns`, `/refund`, `/care`, `/privacy`, `/terms`, `/not-found`.
 
-## Current Verified Status (2026-12-27)
-- **Hosting**: Consolidated to Vercel (`vercel.json` enables `main` production and `develop` preview; Netlify config/dependencies removed in working tree).
-- **Quality Gates**: `npm ci`, `npm run lint`, `npx tsc --noEmit`, and `npm run build` (37 static pages + dynamic/API routes, even without `RESEND_API_KEY` after lazy init in `193785b`) pass. `npm audit` reports 56 vulnerabilities (see `.ai/testing/security-testing.md`).
-- **Database State**: Verified in prior setup check against `DATABASE_URL` — 9 Drizzle schema tables exist with `rowsecurity = false`, legacy `razorpay*` columns remain on `"Order"` (`0005` unapplied), and `0003`/`0004` composite indexes are missing in Postgres.
-- **Known Documentation Drift**: `README.md` still references `/dashboard` (real route is `/account`), and `vercel.json` cron schedules `/api/cron/cleanup` instead of `/api/cron/cleanup-pending-orders`.
+## Current Verified Status (2026-12-29)
+- **Hosting**: Consolidated to Vercel (`vercel.json` enables `main` production and `develop` preview; stale `pnpm-lock.yaml`/`pnpm-workspace.yaml`, broken `/api/health` rewrite, `/admin` redirect, and build-env `NODE_ENV=production` removed on `fix/vercel-build-and-routing`).
+- **Quality Gates**: `npm ci`, `npm run lint`, `npx tsc --noEmit`, and `npm run build` (37 static pages + dynamic/API routes, even without `RESEND_API_KEY`) pass. `npm audit` reports 56 vulnerabilities (see `.ai/testing/security-testing.md`).
+- **Database State**: Verified against `DATABASE_URL` — 9 Drizzle schema tables exist with `rowsecurity = false`, legacy `razorpay*` columns remain on `"Order"` (`0005` unapplied), and `0003`/`0004` composite indexes are missing in Postgres.
+- **Known Documentation Drift**: `README.md` still references `/dashboard` (real route is `/account`).
 
 ## Could Not Determine / Needs Confirmation
 - Value of production/preview `RESEND_API_KEY` and whether Vercel environment variables already include it.

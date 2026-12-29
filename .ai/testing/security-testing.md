@@ -4,7 +4,7 @@ Required verification checks for auth, authorization, input sanitization, webhoo
 
 ## 1. Authentication, Authorization & Access Control Checks
 - **JWT Verification Parity (`/api/user/*`)**: Verify forged JWTs signed with `'your-secret-key'` or missing `issuer`/`audience` are rejected (`401`), and missing `JWT_SECRET` fails closed across all 8 `/api/user/*` routes (currently **vulnerable**).
-- **Cron Auth (`/api/cron/cleanup-pending-orders`)**: Verify requests with `'your-secret-key'` or unset `CRON_SECRET` return `401`/`500` rather than cancelling orders (currently **vulnerable**).
+- **Cron Auth (`/api/cron/cleanup-pending-orders`)**: Verify requests with `'your-secret-key'` or unset `CRON_SECRET` return `401`/`500` rather than cancelling orders (fixed on `fix/vercel-build-and-routing`).
 - **Admin Isolation**: Verify unauthenticated requests (`401` API / `/login` SSR redirect) and `customer`-role requests (`403` API / `/` SSR redirect) are blocked across every `/admin/*` page and `/api/admin/*` route (`dashboard`, `orders`, `products`, `reviews`, `users`, `upload`).
 - **IDOR & Order Tampering**:
   - Test cross-user `PUT`/`DELETE` on `/api/user/addresses/[id]` and `/api/user/reviews/[id]` (`404`).

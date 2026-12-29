@@ -15,7 +15,7 @@
   - `getPhonePeToken()` caches `access_token` in module memory with a 5-minute pre-expiry buffer. `createPhonePeOrder()` retries `getPhonePeToken(true)` once on token failure and once on `401` / `UNAUTHORIZED` from `/checkout/v2/pay`.
 - **Webhook Audit & Abandoned Order Cleanup**:
   - Every inbound webhook inserts a `WebhookLog` row (`pending` -> `processed` / `failed`, tracking `lastError`); the legacy retry endpoint `/api/admin/webhooks/retry` was removed in cleanup.
-  - `src/app/api/cron/cleanup-pending-orders/route.ts` cancels `pending_payment` orders older than 30 min (PhonePe session expires at 20 min), but `vercel.json` points to `/api/cron/cleanup` and Vercel Cron sends `GET` with `Bearer`.
+  - `src/app/api/cron/cleanup-pending-orders/route.ts` cancels `pending_payment` orders older than 30 min (PhonePe session expires at 20 min); `vercel.json` schedules daily `GET` invocations with `Authorization: Bearer $CRON_SECRET`.
 
 ## Offline Behavior & Caching Summary
 - **Offline**: No service worker, offline mutation queue, or background sync exists. Persisted Zustand cart/auth metadata stays readable offline, `verifyAuth()` preserves cached `user` on network error, and all API writes fail immediately.

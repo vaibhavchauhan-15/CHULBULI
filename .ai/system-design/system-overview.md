@@ -6,8 +6,8 @@ This folder defines **how the running system behaves** across clients, serverles
 - **Browser Client (Web Only)**: Next.js 14 React SSR + client hydration (`src/app/`), Zustand stores persisted in `localStorage` (`auth-storage`, `cart-storage`), SWR revalidation for admin lists, and Firebase JS SDK Google popup auth (`src/lib/firebase.ts`). No native mobile app exists.
 - **Vercel Edge & Serverless Compute (`vercel.json`)**:
   - Single linked Vercel project (`chulbuli-store`) running in region `bom1` (Mumbai), with `main` auto-deploying Production (`chulbulijewels.in`) and `develop`/PRs auto-deploying Preview.
-  - Edge `middleware.ts` executes before pages/API routes (origin check + request ID + headers).
-  - API routes (`src/app/api/**/*.ts`) default to `maxDuration: 30`s (`vercel.json`), while `src/app/api/cron/cleanup-pending-orders/route.ts` sets `maxDuration = 60`s. `vercel.json` also rewrites `/api/health -> /api/health/route` and redirects `/admin -> /admin/orders` (`permanent: false`, though `src/app/admin/page.tsx` handles `/admin` directly unless Vercel redirect intercepts it).
+  - Root `middleware.ts` is currently ignored by Next.js 14 (project uses `src/app/`).
+  - Route handlers export `maxDuration` directly (e.g., `src/app/api/cron/cleanup-pending-orders/route.ts` sets `maxDuration = 60`s); `/api/health` and `/admin` route directly to `src/app/api/health/route.ts` and `src/app/admin/page.tsx`.
 - **Primary Database (Supabase PostgreSQL)**:
   - Connected via `node-postgres` `Pool` + Drizzle ORM (`src/lib/db/client.ts`) over SSL (`rejectUnauthorized: false` for non-localhost) to Supabase transaction/session pooler (`aws-1-ap-south-1.pooler.supabase.com:5432`).
   - Dynamic pool sizing in serverless (`VERCEL=1` or `AWS_LAMBDA_FUNCTION_NAME`): `max=10` prod / `5` dev, `min=0`, `idleTimeoutMillis=10000`, `connectionTimeoutMillis=8000`, `maxUses=7500` prod / `3000` dev, `allowExitOnIdle=true`, overridden via `DB_POOL_*` env vars.
@@ -16,7 +16,7 @@ This folder defines **how the running system behaves** across clients, serverles
   - **Firebase Auth + Admin (`src/lib/firebase*.ts`)**: Browser popup login + server-side ID token verification via `FIREBASE_SERVICE_ACCOUNT_KEY` (base64 JSON).
   - **Cloudinary (`src/lib/cloudinary.ts`)**: Admin product image upload converted to WebP (`limit 1800x1800`, `auto:good`) and CDN delivery via `res.cloudinary.com`.
   - **Resend (`src/lib/email.ts`)**: Transactional HTML order confirmation emails sent non-blockingly from `support@chulbulijewels.in`.
-- **Scheduled Cleanup**: `vercel.json` schedules daily cron `0 0 * * *` at `/api/cron/cleanup` (mismatched vs actual route `/api/cron/cleanup-pending-orders`).
+- **Scheduled Cleanup**: `vercel.json` schedules daily cron `0 0 * * *` at `/api/cron/cleanup-pending-orders`.
 
 ## Runtime Topology
 

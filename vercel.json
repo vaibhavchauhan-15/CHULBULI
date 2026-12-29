@@ -2,23 +2,15 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run build",
   "devCommand": "npm run dev",
-  "installCommand": "npm ci || npm install",
+  "installCommand": "npm ci",
   "framework": "nextjs",
-  "functions": {
-    "src/app/api/**/*.ts": {
-      "maxDuration": 30
-    }
-  },
   "git": {
     "deploymentEnabled": {
-      "main": false,
+      "main": true,
       "develop": true
     }
   },
   "regions": ["bom1"],
-  "env": {
-    "NODE_ENV": "production"
-  },
   "build": {
     "env": {
       "NODE_OPTIONS": "--max-old-space-size=4096"
@@ -47,22 +39,9 @@
       ]
     }
   ],
-  "redirects": [
-    {
-      "source": "/admin",
-      "destination": "/admin/orders",
-      "permanent": false
-    }
-  ],
-  "rewrites": [
-    {
-      "source": "/api/health",
-      "destination": "/api/health/route"
-    }
-  ],
   "crons": [
     {
-      "path": "/api/cron/cleanup",
+      "path": "/api/cron/cleanup-pending-orders",
       "schedule": "0 0 * * *"
     }
   ]

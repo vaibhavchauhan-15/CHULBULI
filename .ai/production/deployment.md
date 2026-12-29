@@ -1,7 +1,7 @@
 # Deployment Guide
 
 ## Hosting & Branch Release Flow (Current — Vercel Only)
-- **Platform**: Vercel project `chulbuli-store` (`.vercel/project.json`, configured via `vercel.json`), Mumbai region `bom1`, API `maxDuration: 30s` (`60s` for `cleanup-pending-orders`), build `NODE_OPTIONS=--max-old-space-size=4096`.
+- **Platform**: Vercel project `chulbuli-store` (`.vercel/project.json`, configured via `vercel.json`), Mumbai region `bom1`, `installCommand: "npm ci"`, route-level `export const maxDuration` (`60s` in `cleanup-pending-orders/route.ts`), build `NODE_OPTIONS=--max-old-space-size=4096`.
 - **`develop` branch -> Preview**: Auto-deploys to `*.vercel.app` (`git.deploymentEnabled.develop: true`). Should use PhonePe **Sandbox** URLs (`api-preprod.phonepe.com/apis/pg-sandbox`) and non-production secrets.
 - **`main` branch -> Production**: Auto-deploys to `chulbulijewels.in` / `www.chulbulijewels.in` (`git.deploymentEnabled.main: true`) on PR merge after explicit user approval. Must use PhonePe **Production** URLs (`api.phonepe.com/apis/pg` & `api.phonepe.com/apis/identity-manager`).
 - **Manual Vercel CLI** (approval required): `vercel --env=preview` or `vercel --prod`.
@@ -23,4 +23,4 @@
 1. Ensure all gates in `.ai/production/pre-merge-checklist.md` pass and `.env` vars are configured for the target Vercel environment (`Preview` vs `Production`).
 2. Verify `GET /api/health` returns `200` (`status: "healthy"`, `database.connected: true`).
 3. Verify `GET /api/payment/phonepe/verify-env` reports `isConfigValid: true`, `detectedEnvironment: "PRODUCTION"`, HTTPS enabled, and non-localhost URLs on `main` (and `GET /api/payment/phonepe/test` returns `404` in production).
-4. **Active Deployment Blockers**: `vercel.json` cron pointing to `/api/cron/cleanup` instead of `/api/cron/cleanup-pending-orders`, `vercel.json` `git.deploymentEnabled.main: false` vs dashboard `main` builds, duplicate `pnpm-lock.yaml`/`pnpm-workspace.yaml` alongside `package-lock.json`, and `middleware.ts` production origin check blocking server-to-server webhook `POST`s.
+4. **Resolved on `fix/vercel-build-and-routing`**: Aligned `vercel.json` cron to `/api/cron/cleanup-pending-orders` (with Vercel Cron `GET` Bearer support & fail-closed `CRON_SECRET`), enabled `git.deploymentEnabled.main: true`, removed build-env `NODE_ENV=production`, removed broken `/api/health -> /api/health/route` rewrite and `/admin -> /admin/orders` redirect, and removed stale `pnpm-lock.yaml` / `pnpm-workspace.yaml`. Note: root `middleware.ts` is currently ignored by Next.js 14 (`src/` directory in use) and still needs migration/exemption to `src/middleware.ts`.

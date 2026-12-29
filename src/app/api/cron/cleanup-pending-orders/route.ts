@@ -1,92 +1,154 @@
 /**
  * Cleanup Pending Orders Cron Job
- * 
- * This endpoint should be called periodically (e.g., every hour) to clean up
- * orders that:
+ *
+ * Cleans up abandoned orders that:
  * - Have paymentStatus = 'pending'
  * - Have status = 'pending_payment'
  * - Were created more than 30 minutes ago (payment expiry is 20 minutes)
- * 
- * These orders are likely abandoned (user closed payment page without completing)
- * 
- * Setup: Configure this as a cron job in your hosting platform
- * - Vercel: Add to vercel.json
- * - Manual: Call this endpoint every hour via cron service
+ *
+ * Invocation:
+ * - Vercel Cron: GET /api/cron/cleanup-pending-orders with Authorization: Bearer $CRON_SECRET
+ * - Manual trigger: POST /api/cron/cleanup-pending-orders with Authorization: Bearer $CRON_SECRET
+ * - Preview only: GET ?preview=true (with Bearer) or GET ?token=$CRON_SECRET
  */
 
+import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
-import { db, pool } from '@/lib/db/client';
+import { db } from '@/lib/db/client';
 import { orders } from '@/lib/db/schema';
-import { eq, and, lt } from 'drizzle-orm';
+import { and, asc, eq, lt } from 'drizzle-orm';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60; // Allow up to 60 seconds for execution
 
+const ABANDONED_WINDOW_MS = 30 * 60 * 1000;
+
+function getCronSecret(): string | null {
+  const secret = process.env.CRON_SECRET?.trim();
+  return secret ? secret : null;
+}
+
+function isValidSecret(provided: string | null | undefined, expected: string): boolean {
+  if (!provided) return false;
+  const providedDigest = crypto.createHash('sha256').update(provided).digest();
+  const expectedDigest = crypto.createHash('sha256').update(expected).digest();
+  return crypto.timingSafeEqual(providedDigest, expectedDigest);
+}
+
+function extractBearerToken(request: NextRequest): string | null {
+  const authHeader = request.headers.get('authorization');
+  if (!authHeader) return null;
+  const match = authHeader.match(/^Bearer\s+(.+)$/i);
+  return match ? match[1].trim() : null;
+}
+
+async function findAbandonedPendingOrders() {
+  const cutoff = new Date(Date.now() - ABANDONED_WINDOW_MS);
+  return db
+    .select({
+      id: orders.id,
+      orderNumber: orders.orderNumber,
+      merchantOrderId: orders.merchantOrderId,
+      createdAt: orders.createdAt,
+      totalPrice: orders.totalPrice,
+      status: orders.status,
+      paymentStatus: orders.paymentStatus,
+    })
+    .from(orders)
+    .where(
+      and(
+        eq(orders.paymentStatus, 'pending'),
+        eq(orders.status, 'pending_payment'),
+        lt(orders.createdAt, cutoff)
+      )
+    )
+    .orderBy(asc(orders.createdAt));
+}
+
+async function executeCleanupPendingOrders() {
+  const pendingOrders = await findAbandonedPendingOrders();
+  console.log(`Found ${pendingOrders.length} abandoned orders to clean up`);
+
+  const cleanedOrders: typeof pendingOrders = [];
+
+  for (const order of pendingOrders) {
+    try {
+      const updated = await db
+        .update(orders)
+        .set({
+          status: 'cancelled',
+          paymentStatus: 'failed',
+          updatedAt: new Date(),
+        })
+        .where(
+          and(
+            eq(orders.id, order.id),
+            eq(orders.paymentStatus, 'pending'),
+            eq(orders.status, 'pending_payment')
+          )
+        )
+        .returning({ id: orders.id });
+
+      if (updated.length > 0) {
+        cleanedOrders.push(order);
+        console.log(`Cleaned up abandoned order: ${order.id} (merchantOrderId: ${order.merchantOrderId})`);
+      }
+    } catch (error) {
+      console.error(`Failed to cleanup order ${order.id}:`, error);
+    }
+  }
+
+  return NextResponse.json({
+    success: true,
+    message: `Cleaned up ${cleanedOrders.length} abandoned orders`,
+    cleanedOrders: cleanedOrders.length,
+    details: cleanedOrders.map((o) => ({
+      orderId: o.id,
+      orderNumber: o.orderNumber,
+      createdAt: o.createdAt,
+      amount: o.totalPrice,
+    })),
+  });
+}
+
+async function previewAbandonedPendingOrders() {
+  const pendingOrders = await findAbandonedPendingOrders();
+
+  return NextResponse.json({
+    success: true,
+    message: 'Preview of orders that would be cleaned up (not executed)',
+    count: pendingOrders.length,
+    orders: pendingOrders.map((o) => ({
+      orderId: o.id,
+      orderNumber: o.orderNumber,
+      merchantOrderId: o.merchantOrderId,
+      createdAt: o.createdAt,
+      amount: o.totalPrice,
+      status: o.status,
+      paymentStatus: o.paymentStatus,
+    })),
+  });
+}
+
 export async function POST(request: NextRequest) {
   try {
-    // Verify authorization (use a secret token to prevent unauthorized access)
-    const authHeader = request.headers.get('authorization');
-    const cronSecret = process.env.CRON_SECRET || 'your-secret-key';
-    
-    if (authHeader !== `Bearer ${cronSecret}`) {
+    const cronSecret = getCronSecret();
+    if (!cronSecret) {
+      return NextResponse.json(
+        { error: 'CRON_SECRET environment variable is not configured' },
+        { status: 500 }
+      );
+    }
+
+    const bearerToken = extractBearerToken(request);
+    if (!isValidSecret(bearerToken, cronSecret)) {
       return NextResponse.json(
         { error: 'Unauthorized' },
         { status: 401 }
       );
     }
 
-    // Find orders that are:
-    // 1. Still pending payment (paymentStatus = 'pending')
-    // 2. Status is 'pending_payment'
-    // 3. Created more than 30 minutes ago
-    const thirtyMinutesAgo = new Date(Date.now() - 30 * 60 * 1000);
-
-    const pendingOrders = await pool.query(
-      `SELECT id, "orderNumber", "merchantOrderId", "createdAt", "totalPrice"
-       FROM "Order"
-       WHERE "paymentStatus" = 'pending'
-       AND status = 'pending_payment'
-       AND "createdAt" < $1
-       ORDER BY "createdAt" ASC`,
-      [thirtyMinutesAgo]
-    );
-
-    console.log(`Found ${pendingOrders.rows.length} abandoned orders to clean up`);
-
-    const cleanedOrderIds = [];
-
-    // Update each abandoned order
-    for (const order of pendingOrders.rows) {
-      try {
-        // Mark order as cancelled
-        await pool.query(
-          `UPDATE "Order" 
-           SET status = 'cancelled',
-               "paymentStatus" = 'failed',
-               "updatedAt" = NOW()
-           WHERE id = $1`,
-          [order.id]
-        );
-
-        cleanedOrderIds.push(order.id);
-
-        console.log(`Cleaned up abandoned order: ${order.id} (merchantOrderId: ${order.merchantOrderId})`);
-      } catch (error) {
-        console.error(`Failed to cleanup order ${order.id}:`, error);
-      }
-    }
-
-    return NextResponse.json({
-      success: true,
-      message: `Cleaned up ${cleanedOrderIds.length} abandoned orders`,
-      cleanedOrders: cleanedOrderIds.length,
-      details: pendingOrders.rows.map(o => ({
-        orderId: o.id,
-        orderNumber: o.orderNumber,
-        createdAt: o.createdAt,
-        amount: o.totalPrice,
-      })),
-    });
+    return await executeCleanupPendingOrders();
   } catch (error: any) {
     console.error('Cleanup cron job error:', error);
     return NextResponse.json(
@@ -96,52 +158,39 @@ export async function POST(request: NextRequest) {
   }
 }
 
-// Allow GET for manual testing (with auth)
 export async function GET(request: NextRequest) {
   try {
-    // Check for auth token in query params for manual testing
-    const searchParams = request.nextUrl.searchParams;
-    const token = searchParams.get('token');
-    const cronSecret = process.env.CRON_SECRET || 'your-secret-key';
-    
-    if (token !== cronSecret) {
+    const cronSecret = getCronSecret();
+    if (!cronSecret) {
       return NextResponse.json(
-        { error: 'Unauthorized - valid token required' },
-        { status: 401 }
+        { error: 'CRON_SECRET environment variable is not configured' },
+        { status: 500 }
       );
     }
 
-    // Preview pending orders that will be cleaned
-    const thirtyMinutesAgo = new Date(Date.now() - 30 * 60 * 1000);
+    const searchParams = request.nextUrl.searchParams;
+    const bearerToken = extractBearerToken(request);
+    const queryToken = searchParams.get('token');
 
-    const pendingOrders = await pool.query(
-      `SELECT id, "orderNumber", "merchantOrderId", "createdAt", "totalPrice", "paymentStatus", status
-       FROM "Order"
-       WHERE "paymentStatus" = 'pending'
-       AND status = 'pending_payment'
-       AND "createdAt" < $1
-       ORDER BY "createdAt" ASC`,
-      [thirtyMinutesAgo]
-    );
+    if (isValidSecret(bearerToken, cronSecret)) {
+      if (searchParams.get('preview') === 'true') {
+        return await previewAbandonedPendingOrders();
+      }
+      return await executeCleanupPendingOrders();
+    }
 
-    return NextResponse.json({
-      success: true,
-      message: 'Preview of orders that would be cleaned up (not executed)',
-      count: pendingOrders.rows.length,
-      orders: pendingOrders.rows.map(o => ({
-        orderId: o.id,
-        orderNumber: o.orderNumber,
-        merchantOrderId: o.merchantOrderId,
-        createdAt: o.createdAt,
-        amount: o.totalPrice,
-        status: o.status,
-        paymentStatus: o.paymentStatus,
-      })),
-    });
-  } catch (error: any) {
-    console.error('Cleanup preview error:', error);
+    if (isValidSecret(queryToken, cronSecret)) {
+      return await previewAbandonedPendingOrders();
+    }
+
     return NextResponse.json(
-      { error: 'Preview failed', details: error.message },
+      { error: 'Unauthorized' },
+      { status: 401 }
+    );
+  } catch (error: any) {
+    console.error('Cleanup cron job error:', error);
+    return NextResponse.json(
+      { error: 'Cleanup failed', details: error.message },
       { status: 500 }
     );
   }

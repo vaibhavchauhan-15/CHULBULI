@@ -2,6 +2,13 @@
 
 Newest first. When this file exceeds ~150 lines, move older entries into an `archive/` subfolder under `.ai/tasks/`.
 
+## 2026-12-29 — Fix Vercel build config, cron API, `/admin` routing & remove stale `pnpm` lockfiles
+- **Branch**: `fix/vercel-build-and-routing` (branched from `feat/category-card-images` at `5b7e76a`)
+- **Files changed**: `vercel.json`, `src/app/api/cron/cleanup-pending-orders/route.ts`, `src/app/admin/{orders,products,reviews}/page.tsx`, `package-lock.json`, deleted `pnpm-lock.yaml` and `pnpm-workspace.yaml`, plus `.ai/` docs (`tasks/{active,pending,completed}.md`, `production/deployment.md`, `architecture/known-issues.md`, `context/{project-overview,tech-stack}.md`, `system-design/{api-contracts,system-overview}.md`, `testing/{regression-testing,security-testing}.md`). Isolated pre-existing local-dev `agentation` edits onto `chore/install-agentation-dev` (`a51d9f0`) so `main` stays clean.
+- **Why**: Removed `"env": { "NODE_ENV": "production" }` from `vercel.json` (so `devDependencies` aren't omitted during install), removed broken `/api/health -> /api/health/route` rewrite and `/admin -> /admin/orders` redirect (allowing `src/app/admin/page.tsx` dashboard routing), removed legacy `"functions"` glob (App Router `route.ts` exports `maxDuration` directly), enabled `git.deploymentEnabled.main: true`, set `"installCommand": "npm ci"`, and pointed `crons` to `/api/cron/cleanup-pending-orders`. Hardened `src/app/api/cron/cleanup-pending-orders/route.ts` to fail closed without `CRON_SECRET`, verify tokens via `crypto.timingSafeEqual`, and execute cleanup on Vercel Cron `GET` `Authorization: Bearer` requests (preserving `?token=`/`?preview=true` preview). Added `<Suspense>` boundaries around `useSearchParams()` in admin pages and synced `package-lock.json` after removing `pnpm-lock.yaml` / `pnpm-workspace.yaml`.
+- **Checks run**: `npm ci` (`exit 0`), `npm run lint` (`exit 0`), `npx tsc --noEmit` (`exit 0`), `npm run build` (`exit 0`), production `next start` smoke checks across public/admin/API routes, read-only DB parity check, secret scan, and `npm audit --audit-level=high`.
+- **Follow-ups**: Merge `fix/vercel-build-and-routing` into `main` and push `main` per user instruction; remaining security/DB items remain tracked in `.ai/tasks/pending.md`.
+
 ## 2026-12-29 — Replace homepage feature card icons with cohesive Nano Banana studio photography
 - **Branch**: `feat/category-card-images` (branched from `main` at `3128621`)
 - **Files changed**: `public/features/{free-shipping,quality-assured,easy-returns}.jpg`, `src/app/page.tsx`, plus `.ai/` docs (`tasks/{active,pending,completed}.md`, `context/project-overview.md`, `design/screen-audit.md`).
