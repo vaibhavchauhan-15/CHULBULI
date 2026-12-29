@@ -8,8 +8,6 @@ import Footer from '@/components/Footer'
 import ProductCard from '@/components/ProductCard'
 import SearchBar from '@/components/SearchBar'
 import { FiArrowRight } from 'react-icons/fi'
-import { GiDiamondRing, GiNecklace, GiEarrings, GiSparkles } from 'react-icons/gi'
-import { TbCirclesRelation } from 'react-icons/tb'
 
 type ProductListItem = {
   id: string
@@ -22,6 +20,36 @@ type ProductListItem = {
   stock?: number
   featured?: boolean
   isNewArrival?: boolean
+}
+
+type CategoryCardItem = {
+  name: string
+  image: string
+  href: string
+  color: string
+}
+
+type FeatureCardItem = {
+  title: string
+  description: string
+  image: string
+  alt: string
+}
+
+function getCategoryGridItemClass(index: number, total: number): string {
+  const twoColClass =
+    total % 2 === 1 && index === total - 1 ? 'col-span-2 col-start-2' : 'col-span-2'
+
+  let threeColClass = 'sm:col-span-2'
+  if (total % 3 === 1 && index === total - 1) {
+    threeColClass = 'sm:col-span-2 sm:col-start-3'
+  } else if (total % 3 === 2 && index === total - 2) {
+    threeColClass = 'sm:col-span-2 sm:col-start-2'
+  } else if (total % 3 === 2 && index === total - 1) {
+    threeColClass = 'sm:col-span-2 sm:col-start-4'
+  }
+
+  return `${twoColClass} ${threeColClass} md:col-span-1 md:col-start-auto`
 }
 
 export default function HomePage() {
@@ -62,46 +90,57 @@ export default function HomePage() {
     [featuredProducts, deferredSearchQuery]
   )
 
-  const categories = [
+  const categories: CategoryCardItem[] = [
     {
       name: 'Earrings',
       image: '/categories/earrings.jpg',
       href: '/products?category=earrings',
-      icon: GiEarrings,
-      color: 'from-amber-50 to-amber-100',
-      iconColor: 'text-amber-700',
+      color: 'from-champagne/40 to-softgold/40',
     },
     {
       name: 'Necklaces',
       image: '/categories/necklaces.jpg',
       href: '/products?category=necklaces',
-      icon: GiNecklace,
-      color: 'from-rose-50 to-rose-100',
-      iconColor: 'text-rose-700',
+      color: 'from-champagne/40 to-softgold/40',
     },
     {
       name: 'Rings',
       image: '/categories/rings.jpg',
       href: '/products?category=rings',
-      icon: GiDiamondRing,
-      color: 'from-purple-50 to-purple-100',
-      iconColor: 'text-purple-700',
+      color: 'from-champagne/40 to-softgold/40',
     },
     {
       name: 'Bangles',
       image: '/categories/bangles.jpg',
       href: '/products?category=bangles',
-      icon: TbCirclesRelation,
-      color: 'from-emerald-50 to-emerald-100',
-      iconColor: 'text-emerald-700',
+      color: 'from-champagne/40 to-softgold/40',
     },
     {
       name: 'Sets',
       image: '/categories/sets.jpg',
       href: '/products?category=sets',
-      icon: GiSparkles,
-      color: 'from-pink-50 to-pink-100',
-      iconColor: 'text-pink-700',
+      color: 'from-champagne/40 to-softgold/40',
+    },
+  ]
+
+  const features: FeatureCardItem[] = [
+    {
+      title: 'Free Shipping',
+      description: 'On orders above ₹999',
+      image: '/features/free-shipping.jpg',
+      alt: 'Ivory linen jewelry gift box tied with a rose-gold satin ribbon and wax-sealed card on champagne silk for free shipping',
+    },
+    {
+      title: 'Quality Assured',
+      description: 'Premium materials & craftsmanship',
+      image: '/features/quality-assured.jpg',
+      alt: 'Rose-gold pearl jewelry in a cream velvet tray beside a polished rose-gold jeweler loupe on champagne silk',
+    },
+    {
+      title: 'Easy Returns',
+      description: '7-day return policy',
+      image: '/features/easy-returns.jpg',
+      alt: 'Slide-out ivory jewelry drawer box with rose-gold pull tab, pearl ring, suede pouch, and blank care card on champagne silk',
     },
   ]
 
@@ -163,8 +202,8 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Categories - Mobile-optimized 2-column grid */}
-        <section className="py-12 md:py-20 lg:py-32 px-4 md:px-8 lg:px-16 bg-gradient-to-br from-pearl to-champagne">
+        {/* Categories - Responsive grid across mobile, tablet, and desktop */}
+        <section className="py-12 md:py-20 lg:py-32 px-4 sm:px-6 md:px-8 lg:px-16 bg-gradient-to-br from-pearl to-champagne">
           <div className="max-w-7xl mx-auto">
             <h2 className="text-2xl md:text-4xl lg:text-5xl font-playfair font-light text-center mb-2 md:mb-4 text-warmbrown">
               Shop by Category
@@ -172,50 +211,53 @@ export default function HomePage() {
             <p className="text-center text-taupe text-xs md:text-sm mb-6 md:mb-12 lg:mb-16 font-light tracking-wide">
               Discover our curated collection of timeless jewelry
             </p>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-6 lg:gap-8">
-              {categories.map((category, index) => {
-                const IconComponent = category.icon
-                return (
-                  <Link
-                    key={category.name}
-                    href={category.href}
-                    className={`group relative ${
-                      index === categories.length - 1 && categories.length % 2 === 1
-                        ? 'col-span-2 sm:col-span-1'
-                        : ''
-                    }`}
-                  >
-                    {/* Card with mobile-optimized design */}
-                    <div className="smooth-transform relative bg-pearl/80 rounded-2xl md:rounded-3xl border border-softgold/40 shadow-md md:shadow-luxury hover:shadow-xl md:hover:shadow-luxury-lg transition-shadow transition-transform transition-colors duration-300 md:duration-500 overflow-hidden hover:border-rosegold/60 active:scale-95 md:hover:-translate-y-3">
-                      {/* Gradient background */}
-                      <div className={`absolute inset-0 bg-gradient-to-br ${category.color} opacity-0 group-hover:opacity-40 transition-opacity duration-300 md:duration-500`} />
-                      
-                      {/* Content - Tighter spacing on mobile */}
-                      <div className="relative p-3 md:p-6 lg:p-8">
-                        {/* Icon container - Smaller on mobile */}
-                        <div className="aspect-square flex items-center justify-center mb-2 md:mb-4 lg:mb-6 relative">
-                          <div className="absolute inset-0 bg-gradient-to-br from-pearl to-champagne rounded-full opacity-60 group-hover:scale-110 transition-transform duration-300 md:duration-500" />
-                          <IconComponent className={`text-3xl md:text-5xl lg:text-6xl xl:text-7xl ${category.iconColor} relative z-10 transform group-hover:scale-110 transition-transform duration-300 md:duration-500`} />
-                        </div>
-                        
-                        {/* Category name - Smaller on mobile */}
-                        <div className="text-center">
-                          <h3 className="font-playfair font-medium text-xs md:text-base lg:text-lg xl:text-xl tracking-wide text-warmbrown mb-1 group-hover:text-rosegold transition-colors duration-300 md:duration-500">
-                            {category.name}
-                          </h3>
-                          <div className="hidden md:flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity transition-transform duration-300 md:duration-500">
-                            <span className="text-xs text-taupe font-light tracking-wider">Explore</span>
-                            <FiArrowRight className="text-sm text-taupe" />
-                          </div>
+            <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-5 gap-3 sm:gap-4 lg:gap-6 xl:gap-8">
+              {categories.map((category, index) => (
+                <Link
+                  key={category.name}
+                  href={category.href}
+                  className={`group relative block h-full rounded-2xl md:rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rosegold focus-visible:ring-offset-2 ${getCategoryGridItemClass(
+                    index,
+                    categories.length
+                  )}`}
+                >
+                  {/* Card with uniform dimensions across all breakpoints */}
+                  <div className="smooth-transform relative h-full bg-pearl/90 rounded-2xl md:rounded-3xl border border-softgold/40 shadow-md md:shadow-luxury hover:shadow-xl md:hover:shadow-luxury-lg transition-shadow transition-transform transition-colors duration-300 md:duration-500 overflow-hidden hover:border-rosegold/60 active:scale-95 md:hover:-translate-y-2">
+                    {/* Subtle warm champagne hover sheen */}
+                    <div className={`absolute inset-0 bg-gradient-to-br ${category.color} opacity-0 group-hover:opacity-35 transition-opacity duration-300 md:duration-500`} />
+
+                    {/* Content - Responsive padding */}
+                    <div className="relative p-2.5 sm:p-3 md:p-3 lg:p-4 xl:p-5">
+                      {/* Category visual container */}
+                      <div className="aspect-square relative overflow-hidden rounded-xl md:rounded-2xl mb-2.5 md:mb-3 lg:mb-4 bg-gradient-to-br from-pearl to-champagne ring-1 ring-softgold/30">
+                        <Image
+                          src={category.image}
+                          alt={`${category.name} jewelry collection`}
+                          fill
+                          sizes="(max-width: 639px) 45vw, (max-width: 767px) 30vw, 20vw"
+                          className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+                          quality={85}
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-warmbrown/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                      </div>
+
+                      {/* Category name */}
+                      <div className="text-center pb-0.5 md:pb-1">
+                        <h3 className="font-playfair font-medium text-sm lg:text-base xl:text-lg tracking-luxury lg:tracking-wide text-warmbrown mb-0.5 md:mb-1 transition-colors duration-300 md:duration-500">
+                          {category.name}
+                        </h3>
+                        <div className="hidden lg:flex items-center justify-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 md:duration-500">
+                          <span className="text-xs text-warmbrown/80 font-light tracking-wider">Explore</span>
+                          <FiArrowRight aria-hidden="true" className="text-xs text-warmbrown/80" />
                         </div>
                       </div>
-                      
-                      {/* Premium accent line */}
-                      <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-rosegold to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 md:duration-500" />
                     </div>
-                  </Link>
-                )
-              })}
+
+                    {/* Premium accent line */}
+                    <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-rosegold to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 md:duration-500" />
+                  </div>
+                </Link>
+              ))}
             </div>
           </div>
         </section>
@@ -303,82 +345,53 @@ export default function HomePage() {
           <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-rosegold/50 to-transparent" />
         </section>
 
-        {/* Features - Mobile-optimized */}
-        <section className="py-12 md:py-20 lg:py-32 px-4 md:px-8 lg:px-16 bg-gradient-to-br from-pearl via-champagne to-sand relative overflow-hidden">
+        {/* Features - Cohesive studio imagery */}
+        <section className="py-12 md:py-20 lg:py-32 px-4 sm:px-6 md:px-8 lg:px-16 bg-gradient-to-br from-pearl via-champagne to-sand relative overflow-hidden">
           {/* Decorative background elements */}
-          <div className="absolute inset-0 opacity-5">
+          <div className="absolute inset-0 opacity-5 pointer-events-none">
             <div className="absolute top-10 right-1/4 w-64 h-64 bg-rosegold rounded-full blur-3xl" />
             <div className="absolute bottom-10 left-1/4 w-64 h-64 bg-softgold rounded-full blur-3xl" />
           </div>
-          
+
           <div className="max-w-7xl mx-auto relative z-10">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 lg:gap-8">
-              {/* Free Shipping - Mobile optimized */}
-              <div className="group">
-                <div className="smooth-transform bg-pearl/80 backdrop-blur-sm rounded-2xl md:rounded-3xl p-4 md:p-6 lg:p-8 shadow-md md:shadow-luxury hover:shadow-xl md:hover:shadow-luxury-lg transition-shadow transition-transform transition-colors duration-300 md:duration-500 border border-softgold/40 hover:border-rosegold/60 text-center space-y-3 md:space-y-5 lg:space-y-6 relative overflow-hidden active:scale-95 md:active:scale-100">
-                  {/* Decorative corner accents - Smaller on mobile */}
-                  <div className="absolute top-0 right-0 w-10 h-10 md:w-16 md:h-16 lg:w-20 lg:h-20 border-t-2 border-r-2 border-rosegold/20 rounded-tr-2xl md:rounded-tr-3xl" />
-                  <div className="absolute bottom-0 left-0 w-10 h-10 md:w-16 md:h-16 lg:w-20 lg:h-20 border-b-2 border-l-2 border-rosegold/20 rounded-bl-2xl md:rounded-bl-3xl" />
-                  
-                  {/* Icon Container - Smaller on mobile */}
-                  <div className="w-12 h-12 md:w-16 md:h-16 lg:w-20 lg:h-20 mx-auto flex items-center justify-center rounded-full bg-gradient-to-br from-rosegold/10 to-softgold/10 border border-rosegold/30 group-hover:scale-110 transition-transform duration-300 md:duration-500">
-                    <span className="text-xl md:text-3xl lg:text-4xl">🚚</span>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 md:gap-6 lg:gap-8">
+              {features.map((feature) => (
+                <div key={feature.title} className="group h-full">
+                  <div className="smooth-transform relative h-full flex flex-col bg-pearl/90 backdrop-blur-sm rounded-2xl md:rounded-3xl p-3 sm:p-4 md:p-4 lg:p-5 shadow-md md:shadow-luxury hover:shadow-xl md:hover:shadow-luxury-lg transition-shadow transition-transform transition-colors duration-300 md:duration-500 border border-softgold/40 hover:border-rosegold/60 text-center overflow-hidden md:hover:-translate-y-1.5">
+                    {/* Subtle warm champagne hover sheen */}
+                    <div className="absolute inset-0 bg-gradient-to-br from-champagne/40 to-softgold/40 opacity-0 group-hover:opacity-30 transition-opacity duration-300 md:duration-500 pointer-events-none" />
+
+                    {/* Studio photo container */}
+                    <div className="aspect-[3/2] relative w-full overflow-hidden rounded-xl md:rounded-2xl mb-3 md:mb-4 bg-gradient-to-br from-pearl to-champagne ring-1 ring-softgold/30">
+                      <Image
+                        src={feature.image}
+                        alt={feature.alt}
+                        fill
+                        sizes="(max-width: 767px) calc(100vw - 3.5rem), (max-width: 1279px) 30vw, 380px"
+                        className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+                        quality={85}
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-warmbrown/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                    </div>
+
+                    {/* Feature title and description */}
+                    <div className="relative flex-1 flex flex-col justify-start space-y-2 md:space-y-2.5 pt-0.5 pb-1">
+                      <div className="h-px w-2/3 mx-auto bg-gradient-to-r from-transparent via-rosegold/35 to-transparent" />
+                      <div className="space-y-1 md:space-y-1.5 pt-1">
+                        <h3 className="font-playfair text-base md:text-lg lg:text-xl tracking-wide text-warmbrown font-medium">
+                          {feature.title}
+                        </h3>
+                        <p className="text-warmbrown/85 text-xs md:text-sm font-light leading-relaxed">
+                          {feature.description}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Premium accent line */}
+                    <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-rosegold to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 md:duration-500" />
                   </div>
-                  
-                  {/* Divider */}
-                  <div className="h-px bg-gradient-to-r from-transparent via-rosegold/30 to-transparent" />
-                  
-                  <div className="space-y-1.5 md:space-y-3">
-                    <h3 className="font-playfair text-sm md:text-lg lg:text-xl tracking-wide text-warmbrown font-medium">Free Shipping</h3>
-                    <p className="text-taupe text-xs md:text-sm font-light leading-relaxed">On orders above ₹999</p>
-                  </div>
-                  
-                  {/* Bottom accent */}
-                  <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-rosegold to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 md:duration-500" />
                 </div>
-              </div>
-              
-              {/* Quality Assured - Mobile optimized */}
-              <div className="group">
-                <div className="smooth-transform bg-pearl/80 backdrop-blur-sm rounded-2xl md:rounded-3xl p-4 md:p-6 lg:p-8 shadow-md md:shadow-luxury hover:shadow-xl md:hover:shadow-luxury-lg transition-shadow transition-transform transition-colors duration-300 md:duration-500 border border-softgold/40 hover:border-rosegold/60 text-center space-y-3 md:space-y-5 lg:space-y-6 relative overflow-hidden active:scale-95 md:active:scale-100">
-                  <div className="absolute top-0 right-0 w-10 h-10 md:w-16 md:h-16 lg:w-20 lg:h-20 border-t-2 border-r-2 border-rosegold/20 rounded-tr-2xl md:rounded-tr-3xl" />
-                  <div className="absolute bottom-0 left-0 w-10 h-10 md:w-16 md:h-16 lg:w-20 lg:h-20 border-b-2 border-l-2 border-rosegold/20 rounded-bl-2xl md:rounded-bl-3xl" />
-                  
-                  <div className="w-12 h-12 md:w-16 md:h-16 lg:w-20 lg:h-20 mx-auto flex items-center justify-center rounded-full bg-gradient-to-br from-rosegold/10 to-softgold/10 border border-rosegold/30 group-hover:scale-110 transition-transform duration-300 md:duration-500">
-                    <span className="text-xl md:text-3xl lg:text-4xl">✨</span>
-                  </div>
-                  
-                  <div className="h-px bg-gradient-to-r from-transparent via-rosegold/30 to-transparent" />
-                  
-                  <div className="space-y-1.5 md:space-y-3">
-                    <h3 className="font-playfair text-sm md:text-lg lg:text-xl tracking-wide text-warmbrown font-medium">Quality Assured</h3>
-                    <p className="text-taupe text-xs md:text-sm font-light leading-relaxed">Premium materials & craftsmanship</p>
-                  </div>
-                  
-                  <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-rosegold to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 md:duration-500" />
-                </div>
-              </div>
-              
-              {/* Easy Returns - Mobile optimized */}
-              <div className="group">
-                <div className="smooth-transform bg-pearl/80 backdrop-blur-sm rounded-2xl md:rounded-3xl p-4 md:p-6 lg:p-8 shadow-md md:shadow-luxury hover:shadow-xl md:hover:shadow-luxury-lg transition-shadow transition-transform transition-colors duration-300 md:duration-500 border border-softgold/40 hover:border-rosegold/60 text-center space-y-3 md:space-y-5 lg:space-y-6 relative overflow-hidden active:scale-95 md:active:scale-100">
-                  <div className="absolute top-0 right-0 w-10 h-10 md:w-16 md:h-16 lg:w-20 lg:h-20 border-t-2 border-r-2 border-rosegold/20 rounded-tr-2xl md:rounded-tr-3xl" />
-                  <div className="absolute bottom-0 left-0 w-10 h-10 md:w-16 md:h-16 lg:w-20 lg:h-20 border-b-2 border-l-2 border-rosegold/20 rounded-bl-2xl md:rounded-bl-3xl" />
-                  
-                  <div className="w-12 h-12 md:w-16 md:h-16 lg:w-20 lg:h-20 mx-auto flex items-center justify-center rounded-full bg-gradient-to-br from-rosegold/10 to-softgold/10 border border-rosegold/30 group-hover:scale-110 transition-transform duration-300 md:duration-500">
-                    <span className="text-xl md:text-3xl lg:text-4xl">🔄</span>
-                  </div>
-                  
-                  <div className="h-px bg-gradient-to-r from-transparent via-rosegold/30 to-transparent" />
-                  
-                  <div className="space-y-1.5 md:space-y-3">
-                    <h3 className="font-playfair text-sm md:text-lg lg:text-xl tracking-wide text-warmbrown font-medium">Easy Returns</h3>
-                    <p className="text-taupe text-xs md:text-sm font-light leading-relaxed">7-day return policy</p>
-                  </div>
-                  
-                  <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-rosegold to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 md:duration-500" />
-                </div>
-              </div>
+              ))}
             </div>
           </div>
         </section>

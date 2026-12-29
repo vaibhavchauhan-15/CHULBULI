@@ -14,7 +14,7 @@ Chulbuli Jewels is a full-stack B2C women's fashion jewelry e-commerce web appli
 
 ## Core Features (Current)
 - **Catalog & Discovery**:
-  - Homepage (`src/app/page.tsx`) with hero banners, featured product search, and category grid (currently filtered to `Earrings` only; `Necklaces`, `Rings`, `Bangles`, `Sets` exist in schema/code but are hidden in `src/app/page.tsx`, `src/components/Navbar.tsx`, and `src/app/products/page.tsx`).
+  - Homepage (`src/app/page.tsx`) with hero banners, featured product search, 5-category grid (`Earrings`, `Necklaces`, `Rings`, `Bangles`, `Sets` using cohesive studio photography from `public/categories/`), and 3 value-proposition cards (`Free Shipping`, `Quality Assured`, `Easy Returns` using cohesive studio photography from `public/features/`).
   - Product listing (`src/app/products/page.tsx`) with category, min/max price, sort (`latest`, `price-asc`, `price-desc`), and client-side name search.
   - Product detail (`src/app/products/[id]/page.tsx`) with image gallery, attributes/specs, collapsible description, stock display, cart add, and verified-buyer reviews.
 - **Cart & Checkout**:

@@ -19,8 +19,12 @@ Existing screens/components violating `.ai/design/` rules, verified in `src/`.
 
 ## Low
 6. **Semantic misuse of `.touch-target` on static `<div>` cards (`src/app/about/page.tsx`, `src/app/contact/page.tsx`)** — non-clickable info boxes apply `touch-target` and `active:scale-95`.
-7. **Hover-only decorative `"Explore ->"` cue (`src/app/page.tsx`)** — hidden on mobile (`hidden md:flex opacity-0 group-hover:opacity-100`); functional because the entire category card is a `<Link>`.
+7. **Hover-only decorative `"Explore ->"` cue (`src/app/page.tsx`)** — hidden on mobile and touch tablets (`hidden lg:flex opacity-0 group-hover:opacity-100`); functional because the entire category card is a `<Link>`.
 8. **Missing `aria-label` on quantity `-`/`+` buttons in `src/app/products/[id]/page.tsx`** and mobile `sticky` bottom bar overlaps footer space unless `pb-24` is maintained.
+
+## Resolved (`2026-12-29` — `feat/category-card-images`)
+- Replaced homepage category icons with cohesive studio photography and updated the category grid (`src/app/page.tsx`) to keep all 5 cards identically sized and centered across `<640px` (`2+2+1`), `640px–767px` (`3+2`), and `>=768px` (`5`-column row).
+- Replaced the 3 homepage feature card emoji icons (`Free Shipping`, `Quality Assured`, `Easy Returns` in `src/app/page.tsx`) with cohesive `3:2` Nano Banana studio photography (`public/features/`), aligned tablet/desktop divider baselines (`justify-start`), removed `active:scale-95` from static cards, and improved card subtitle contrast to `text-warmbrown/85`.
 
 ## Resolved (`2026-12-27` — `feat/unhide-pages-and-tabs`)
 - Exposed `minPrice`, `maxPrice`, and `sort` controls below `1024px` in `src/app/products/page.tsx`.
